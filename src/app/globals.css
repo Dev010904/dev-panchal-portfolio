@@ -260,12 +260,22 @@ html.lenis body {
   width: 100%;
 }
 
-.chip {
-  border: var(--rule-w) solid var(--color-rule);
-  padding: 0.6rem 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
+/**
+ * In the components layer, not unlayered: an unlayered rule outranks every
+ * Tailwind utility regardless of specificity, so `.chip`'s display used to beat
+ * `hidden` — LET'S TALK was meant to drop out below `sm` and instead stayed in
+ * the bar on phones, wrapped onto two lines. nowrap for the same bar: a chip
+ * that breaks its label is no longer a chip.
+ */
+@layer components {
+  .chip {
+    border: var(--rule-w) solid var(--color-rule);
+    padding: 0.6rem 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+  }
 }
 
 /**

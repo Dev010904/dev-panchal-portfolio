@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
-import { BLAST, CAMERA, DECONSTRUCTION, SHOTS, TRAVEL, type ShotName } from '@/config/animation';
+import { BLAST, CAMERA, DECONSTRUCTION, SHOTS, TRAVEL, WORK_ORIGIN_Y, type ShotName } from '@/config/animation';
 import { blastHandle, markHandles, travelHandle } from '@/scenes/handles';
 import { sceneState } from '@/store/scene';
 
@@ -67,6 +67,14 @@ export function CameraRig() {
     return aspect < 1 ? THREE.MathUtils.lerp(1.65, 1.0, THREE.MathUtils.clamp(aspect, 0.4, 1)) : 1;
   }, [size]);
 
+  // 0 on a landscape screen, 1 at a phone's 0.4 aspect: how much of the work
+  // pose's portrait shift applies. Continuous for the same reason as above.
+  const portrait = useMemo(() => {
+    const aspect = size.width / size.height;
+    return aspect < 1 ? THREE.MathUtils.clamp((1 - aspect) / 0.6, 0, 1) : 0;
+  }, [size]);
+  const portraitShift = useMemo(() => new THREE.Vector3(...SHOTS.work.portraitShift), []);
+
   useFrame((_, delta) => {
     const s = sceneState();
 
@@ -86,6 +94,17 @@ export function CameraRig() {
     }
 
     goalOrbit.x *= distanceScale;
+
+    // Portrait framing for the work arc — see SHOTS.work.portraitShift. Keyed
+    // on how close the goal is to the work region rather than on the shot name,
+    // so a travel into or out of it carries the shift continuously.
+    if (portrait > 0) {
+      const near = 1 - THREE.MathUtils.smoothstep(Math.abs(goalTarget.y - WORK_ORIGIN_Y), 2, 8);
+      if (near > 0) {
+        goalTarget.addScaledVector(portraitShift, near * portrait);
+        goalOrbit.x *= 1 + (SHOTS.work.portraitPullBack - 1) * near * portrait;
+      }
+    }
 
     // Frame-rate independent damping. `1 - exp(-k*dt)` rather than a fixed
     // lerp factor, so the feel does not change on a 120Hz display. A camera

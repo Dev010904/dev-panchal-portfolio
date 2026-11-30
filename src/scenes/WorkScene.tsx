@@ -262,11 +262,23 @@ function Driver({
     const dt = Math.min(delta, 0.05);
 
     const goal = ribbonPosition(workHandle.progress, from, to);
+    const before = workHandle.position;
 
     if (s.reducedMotion) {
       workHandle.position = goal;
     } else {
       workHandle.position += (goal - workHandle.position) * (1 - Math.exp(-WORK.arc.damping * dt));
+    }
+
+    // Ribbon speed for the panels' flex. Measured off the damped position, not
+    // the scroll, so it already carries the ribbon's own easing; damped again so
+    // a single wheel tick reads as a nudge rather than a twang. A first frame
+    // with no real delta is skipped rather than turned into a spike.
+    if (s.reducedMotion || dt <= 0) {
+      workHandle.velocity = 0;
+    } else {
+      const raw = (workHandle.position - before) / Math.max(dt, 1e-3);
+      workHandle.velocity += (raw - workHandle.velocity) * (1 - Math.exp(-WORK.arc.flex.rate * dt));
     }
 
     // The run-out rides the damped position, so the whole ribbon translates and
@@ -365,6 +377,8 @@ function Card({
       uReveal: { value: 0 },
       uRadius: { value: A.radius },
       uAccent: { value: new THREE.Color('#ff5a1f') },
+      uFlex: { value: 0 },
+      uChroma: { value: 0 },
     }),
     // The texture is assigned in an effect below so the material is not rebuilt
     // when it arrives mid-section.
@@ -425,6 +439,12 @@ function Card({
 
     const ready = texture ? 1 : 0;
     uniforms.uReveal.value += (ready - uniforms.uReveal.value) * (1 - Math.exp(-A.revealRate * dt));
+
+    // Flex against the ribbon's speed: the bow trails the direction of travel,
+    // the channel split rides its magnitude. Both are exactly 0 at rest.
+    const v = workHandle.velocity;
+    uniforms.uFlex.value = THREE.MathUtils.clamp(-v * A.flex.gain, -A.flex.max, A.flex.max);
+    uniforms.uChroma.value = Math.min(Math.abs(v) * A.flex.chroma, A.flex.chromaMax);
 
     // Scale and lift. Both ride the same focus weight so the apex card is
     // simply the biggest, brightest thing on the arc — no separate state.

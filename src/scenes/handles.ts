@@ -130,6 +130,12 @@ export const workHandle = {
   /** Index the pointer is over, or -1. */
   hover: -1,
   /**
+   * Damped speed of the ribbon, in cards per second, signed with the direction
+   * of travel. The cards flex against it — see WORK.arc.flex. 0 at rest and
+   * always 0 under reduced motion.
+   */
+  velocity: 0,
+  /**
    * 0..1, how present the focused card's copy should be. Written by the scene
    * from the ribbon's damped position, so the title and links arrive with the
    * first card at the apex rather than with the section's first pixel — they

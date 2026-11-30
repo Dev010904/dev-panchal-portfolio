@@ -77,7 +77,11 @@ export function TelemetryHud() {
       aria-hidden="true"
       data-blast="chrome"
       data-ink-adapt
-      className="pointer-events-none fixed bottom-4 left-4 z-20 hidden select-none flex-col gap-[3px] opacity-25 md:flex"
+      // One line along the bottom edge, not a six-row stack. Stacked, it stood
+      // 80px tall in the bottom-left corner — exactly where the Mark, the Lab
+      // and the hero set their copy — and the two overprinted at 1440×900. A
+      // single row sits below every section's last baseline.
+      className="pointer-events-none fixed bottom-3 left-4 z-20 hidden select-none flex-row flex-wrap gap-x-4 gap-y-[3px] opacity-25 md:flex"
       style={{
         fontFamily: 'var(--font-mono)',
         fontSize: '10px',
@@ -88,7 +92,7 @@ export function TelemetryHud() {
     >
       {rows.map(([key, name, staticValue]) => (
         <div key={key} className="flex gap-2 tabular-nums">
-          <span className="w-[52px]">{name}</span>
+          <span>{name}</span>
           <span
             ref={(el) => {
               values.current[key] = el;

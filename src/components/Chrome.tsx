@@ -123,7 +123,7 @@ function Nav() {
           }}
         >
           <MarkGlyph size={22} />
-          <span className="t-label text-[var(--color-fg)]">DEV PANCHAL</span>
+          <span className="t-label whitespace-nowrap text-[var(--color-fg)]">DEV PANCHAL</span>
         </Link>
 
         <div className="flex items-center gap-3">

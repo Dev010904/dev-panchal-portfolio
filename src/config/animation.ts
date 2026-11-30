@@ -211,6 +211,26 @@ export const SHOTS = {
     target: [-2.3, WORK_ORIGIN_Y + 0.15, 0] as [number, number, number],
     duration: 1.5,
     ease: EASE.move,
+    /**
+     * Added to the target on a portrait screen, scaled by how portrait it is.
+     *
+     * The pose above is composed for a wide frame: arc right, copy in the left
+     * five columns. A phone has no "right of the copy" — the copy is a block in
+     * the lower half — so with the wide pose the focused card landed squarely
+     * on the project's title and description and covered them. Moving the
+     * target right centres the arc; moving it down lifts the arc into the top
+     * of the frame and leaves the bottom to the copy. Applied by proximity to
+     * the work region, so it fades in and out along the travel instead of
+     * stepping when the camera arrives.
+     */
+    portraitShift: [0.8, -3.9, 0] as [number, number, number],
+    /**
+     * Radius multiplier on a portrait screen, applied with the shift. Lifting
+     * the arc alone parked a full-size card under the top bar: the band between
+     * the bar and the copy is ~230px on a phone, and a card at the wide pose's
+     * distance is taller than that. Backing off this far fits it in the band.
+     */
+    portraitPullBack: 2.1,
   },
   /**
    * ACHIEVEMENT — the camera leaves the arc, the way Contact leaves the mark.
@@ -1164,6 +1184,19 @@ export const WORK = {
     hover: { scale: 1.04, lift: 0.17, rate: 8 },
     /** How fast a card fades up once its texture has arrived. */
     revealRate: 2.6,
+    /**
+     * Inertia. While the ribbon slides, each panel bows along its width — the
+     * middle trailing the edges, the way a sheet of thin aluminium flexes when
+     * it is swung — and its channels split by a hair, then both settle as the
+     * ribbon stops. It is the arc admitting it has mass.
+     *
+     * `gain` is world units of bow per card/second of ribbon speed, capped at
+     * `max` (0.2 on a 3.75-unit panel: felt, not seen as a shape). `rate` damps
+     * the measured speed so one jerky wheel tick does not twang the panels.
+     * `chroma` is UV offset per card/second, capped at `chromaMax`, and only
+     * ever appears in motion — at rest the panel is pixel-exact.
+     */
+    flex: { gain: 0.085, max: 0.2, rate: 6.5, chroma: 0.0014, chromaMax: 0.0038 },
   },
   /**
    * THE HEADLINE, IN THE SCENE.

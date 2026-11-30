@@ -12,9 +12,18 @@ uniform float uHover;
 /** 0 until the texture has landed; fades the panel up out of the page. */
 uniform float uReveal;
 uniform vec3 uAccent;
+/** Horizontal channel split while the ribbon moves. Exactly 0 at rest. */
+uniform float uChroma;
 
 void main() {
   vec3 col = texture2D(uTex, vUv).rgb;
+
+  // Motion only. Red leads and blue trails along the direction of travel by a
+  // hair; at rest the branch is skipped and the screenshot is pixel-exact.
+  if (uChroma > 0.0) {
+    col.r = texture2D(uTex, vUv + vec2(uChroma, 0.0)).r;
+    col.b = texture2D(uTex, vUv - vec2(uChroma, 0.0)).b;
+  }
 
   // Focus is the whole grammar of the section: one card is lit and legible,
   // everything else is a dim grey plate that reads as depth rather than as

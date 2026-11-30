@@ -16,6 +16,8 @@ varying vec2 vUv;
 varying float vFacing;
 
 uniform float uRadius;
+/** Bow along the panel's width, in world units, from the ribbon's speed. 0 at rest. */
+uniform float uFlex;
 
 void main() {
   vUv = uv;
@@ -28,6 +30,12 @@ void main() {
   // the ribbon convex. Flip this and the cards cup toward the viewer and the
   // whole arc turns inside out.
   p.z += uRadius * cos(a) - uRadius;
+
+  // Inertia: the middle of the panel trails its edges while the ribbon moves.
+  // A parabola across the width, zero at both edges, so the outline the
+  // raycast and the neighbours see is unchanged — only the face flexes.
+  float u = uv.x * 2.0 - 1.0;
+  p.z += uFlex * (1.0 - u * u);
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
 
