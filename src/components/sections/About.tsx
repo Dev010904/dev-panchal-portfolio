@@ -10,10 +10,10 @@ import { SectionTag, useRailFade } from '@/components/ui/primitives';
 import { useScene } from '@/store/scene';
 
 const COPY =
-  'I build websites and the software businesses run on, find what data is actually saying, and put AI to work inside real products. Recently, three months as a web development intern at ANK Design & Automation Solutions, and websites and software for my own clients. Open to full-time roles and freelance work.';
+  'I build websites and the software businesses run on, find what data is actually saying, and put AI to work inside real products. Open to full-time roles and freelance work.';
 
 /**
- * ABOUT — three sentences, first person, no register above plain.
+ * ABOUT — two sentences, first person, no register above plain.
  *
  * The reveal is word-by-word opacity across a pinned scroll: unread words sit
  * at 22% and resolve to full as the scroll passes through them. It is the
