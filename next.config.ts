@@ -87,11 +87,23 @@ const SECURITY_HEADERS = [
   // there is no plaintext path worth preserving.
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  // Nothing on this site is meant to be embedded by another origin — not the
+  // screenshots, not the CV — so a browser on someone else's page is refused
+  // them. Link-preview crawlers fetch server-side and are unaffected.
+  { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+  // Its own agent cluster: the page does not share a process-level heap with
+  // other same-site documents it never talks to.
+  { key: 'Origin-Agent-Cluster', value: '?1' },
+  // Legacy Flash/PDF cross-domain policy files: there are none, so say so.
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
   { key: 'X-DNS-Prefetch-Control', value: 'off' },
 ];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // No `X-Powered-By: Next.js` — it tells a scanner which framework's
+  // advisories to try before it has looked at anything else.
+  poweredByHeader: false,
   transpilePackages: ['three'],
 
   async headers() {
