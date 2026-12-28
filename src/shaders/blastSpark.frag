@@ -12,13 +12,15 @@ uniform vec3 uAccent;
 out vec4 fragColor;
 
 /**
- * The cooling ramp: white-hot, the accent red, a dull red, then gone.
+ * The cooling ramp: white-hot, a short yellow, the accent red, dull red, gone.
  * Only a spark born at full heat ever shows white, and only for the first
  * sliver of its life — a ramp that spent 40% of every spark's life at white
  * is what turned the whole spray into a starfield.
  */
 vec3 heat(float t) {
-  if (t > 0.8) return mix(uAccent, vec3(1.0), (t - 0.8) / 0.2);
+  vec3 yellow = vec3(1.0, 0.66, 0.05);
+  if (t > 0.84) return mix(yellow, vec3(1.0), (t - 0.84) / 0.16);
+  if (t > 0.72) return mix(uAccent, yellow, (t - 0.72) / 0.12);
   return uAccent * mix(0.42, 1.0, min(t / 0.5, 1.0));
 }
 

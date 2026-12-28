@@ -900,7 +900,7 @@ export const BLAST = {
    *   flash      the first two or three frames: a white-hot point and the
    *              metal's reflections flaring, then gone
    *   fire       a fireball of rolling billows, white at the heart, cooling
-   *              outward through red and dark red, the cooled edges
+   *              outward through a thin yellow, red and dark red, the edges
    *              turning to soot as the whole thing lifts
    *   light      the fire LIGHTS the parts flying off it — red, flickering,
    *              dying with the heat. Without it the debris reads as pasted on
@@ -916,7 +916,7 @@ export const BLAST = {
    * What it replaced, measured off the deployed page frame by frame: a flat
    * beige disc for the fire, a bright white circle for the front (the one
    * element that read as drawn on), and 320 uniform white streaks that looked
-   * like a starfield. The palette holds: white heat, the accent red, soot.
+   * like a starfield. Real fire, with the accent as its red; soot around it.
    * Nothing here costs a thing at rest — every mesh and the light are hidden
    * until a detonation and hidden again after, and the lens terms sit behind a
    * uniform branch that is never taken while they are zero.

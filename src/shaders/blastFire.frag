@@ -6,8 +6,8 @@ precision highp float;
  * A real fireball is not a lit disc. It is a cluster of rolling billows, each
  * white at its heart and cooling outward, the cooled edges turning to soot
  * while the core still burns — so the ball is bright inside and dark-rimmed,
- * and as a whole it goes white → red → dark red → smoke in about a second
- * while it lifts.
+ * and as a whole it goes white → yellow → red → dark smoke in about a
+ * second while it lifts.
  *
  * Each pixel works out a TEMPERATURE — the billow's own heat (from the CPU),
  * hotter toward its centre and in its densest folds — and everything else
@@ -39,19 +39,22 @@ varying float vSeed;
 out vec4 fragColor;
 
 /**
- * Heat → linear radiance, in ONE hue: every step is the accent at another
- * strength, and only the very hottest goes to white. The red steps stay low,
- * because the billows overlap and add up: past the clipping point a red has
- * nowhere to go and the folds would melt into one flat patch. The step to
- * white is short, so there is no wide pink band between the two.
+ * Heat → linear radiance, in the colours a real fire has: white heat, a thin
+ * clear yellow, then red down to the last glow. Red is the accent and the body
+ * of the ball; the step from it to yellow is short, so orange is only what the
+ * eye catches in passing and never the colour of the picture.
+ *
+ * The red steps stay low, because the billows overlap and add up: past the
+ * clipping point a red has nowhere to go and the folds would melt into one
+ * flat patch.
  */
 vec3 heatRamp(float t) {
   vec3 c = vec3(0.0);
-  c = mix(c, uAccent * 0.07, smoothstep(0.06, 0.18, t));  // last glow
-  c = mix(c, uAccent * 0.32, smoothstep(0.16, 0.38, t));  // dark red
-  c = mix(c, uAccent * 0.9, smoothstep(0.36, 0.64, t));   // red
-  c = mix(c, uAccent * 2.2, smoothstep(0.6, 0.84, t));    // full red
-  c = mix(c, vec3(4.0), smoothstep(0.8, 1.02, t));        // white heart
+  c = mix(c, uAccent * 0.07, smoothstep(0.06, 0.18, t));         // last glow
+  c = mix(c, uAccent * 0.32, smoothstep(0.16, 0.38, t));         // dark red
+  c = mix(c, uAccent * 1.3, smoothstep(0.36, 0.64, t));          // red
+  c = mix(c, vec3(3.0, 1.9, 0.12), smoothstep(0.66, 0.78, t));   // clear yellow
+  c = mix(c, vec3(4.2, 4.1, 3.7), smoothstep(0.78, 0.96, t));    // white heat
   return c;
 }
 

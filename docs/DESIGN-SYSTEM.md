@@ -15,6 +15,7 @@ Dark only. There is no light mode and there will not be one.
 | `--color-rule` | `#1E1E22` | Hairlines. The structural workhorse. |
 | `--color-accent` | `#FF1A1A` | True red. **One hover, one glint, one line.** |
 | `--color-accent-deep` | `#D4000F` | The same red for small type and thin lines on white. |
+| `--color-live` / `-deep` | `#00D26A` / `#00A650` | The dot of a running product, on black / on white. Nothing else. |
 | `--color-paper` | `#F5F5F5` | The light chapters. Neutral, no yellow in it. |
 | *(3D only)* | `#3A6EA5` | Cold steel rim light. **Never appears in the DOM.** |
 

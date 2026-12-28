@@ -15,6 +15,9 @@
      scenes and the icons read the same two from config/colors.ts. */
   --color-accent: #ff1a1a;
   --color-accent-deep: #d4000f;
+  /** "It is running", and nothing else: the live dots, on black and on white. */
+  --color-live: #00d26a;
+  --color-live-deep: #00a650;
   /** The light chapters' white: neutral, no yellow in it. */
   --color-paper: #f5f5f5;
 
@@ -632,6 +635,7 @@ button {
 .sheet-paper {
   --paper: var(--color-paper);
   --color-accent: var(--color-accent-deep);
+  --color-live: var(--color-live-deep);
   --color-fg: #0b0b0d;
   --color-fg-dim: rgba(11, 11, 13, 0.58);
   --color-rule: rgba(11, 11, 13, 0.14);
@@ -912,8 +916,8 @@ html.on-light [data-ink-adapt] {
 
 /* ── Live ──────────────────────────────────────────────────────────────────
    The state of the products, wherever it is printed: the hero chip, the line
-   under a project, the board on the sheet. See lib/live. Filled red is up,
-   a hollow ring is asleep, a grey dot is still waiting or got no answer. */
+   under a project, the board on the sheet. See lib/live. Filled green is
+   up (red would read as broken), a hollow ring is asleep, a grey dot is still waiting or got no answer. */
 .live-dot {
   position: relative;
   display: inline-block;
@@ -924,7 +928,7 @@ html.on-light [data-ink-adapt] {
   background: var(--color-fg-dim);
 }
 .live-dot[data-state='up'] {
-  background: var(--color-accent);
+  background: var(--color-live);
 }
 .live-dot[data-state='asleep'] {
   background: transparent;
@@ -935,7 +939,7 @@ html.on-light [data-ink-adapt] {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-live);
   animation: live-ping 2.4s var(--ease-reveal) infinite;
 }
 @keyframes live-ping {
