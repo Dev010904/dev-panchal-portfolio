@@ -172,7 +172,7 @@ const SCREENS = [
 ] as const;
 
 const FACTS = [
-  ['22 exercises', 'Each with a short video, simple steps and when to stop.'],
+  ['26 exercises', 'Each with a short video, simple steps and when to stop.'],
   ['Counts with the camera', 'For some exercises, on the phone itself. No picture is saved or sent.'],
   ['Works offline', 'No account and no ads.'],
   ['English and Hindi', 'Large letters, large buttons, plain words.'],
