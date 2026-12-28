@@ -18,10 +18,14 @@ import { useScene } from '@/store/scene';
  *   3. The whole band skews with velocity and relaxes back to zero. That
  *      elastic lag is the part that sells it as mass being dragged.
  *
- * The track is duplicated once and wrapped with a modulo on its own width, so
- * the loop is seamless at any speed and never accumulates float drift the way
- * a `%`-based CSS keyframe does when you change its duration mid-flight.
+ * The words are printed COPIES times in a row and the offset is wrapped with a
+ * modulo on the width of ONE printing. After a wrap the next copy stands exactly
+ * where the last one stood, so the loop has no start and no end at any speed.
  */
+
+/** Two would do up to a screen as wide as the words; three also cover a very wide one. */
+const COPIES = 3;
+
 export function Marquee() {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -41,7 +45,8 @@ export function Marquee() {
       let velocity = 0;
       let skew = 0;
       let direction = 1;
-      let half = innerEl.offsetWidth / 2;
+      /** Width of one printing of the words: the length of one full round. */
+      let round = 0;
 
       // Last values actually written to the DOM, at the precision they were
       // written. Compared against before every write so a frame that would
@@ -60,8 +65,13 @@ export function Marquee() {
        */
       let onScreen = false;
 
+      // Read off the first copy itself. The element around the track is only as
+      // wide as the screen, whatever the words measure. The computed width is
+      // exact to a fraction of a pixel and does not change with the skew.
+      const first = trackEl.firstElementChild;
+      if (!first) return;
       const measure = () => {
-        half = innerEl.offsetWidth / 2;
+        round = parseFloat(getComputedStyle(first).width) || 0;
       };
       measure();
 
@@ -81,7 +91,7 @@ export function Marquee() {
       onScreen = st.isActive;
 
       const ro = new ResizeObserver(measure);
-      ro.observe(innerEl);
+      ro.observe(first);
 
       /**
        * Runs on gsap.ticker rather than a requestAnimationFrame of its own.
@@ -123,8 +133,8 @@ export function Marquee() {
           MARQUEE.baseSpeed + Math.min(Math.abs(velocity) * MARQUEE.velocityFactor, 2600);
         offset -= speed * dt * direction;
 
-        // Wrap. Modulo on the half-width keeps the two copies aligned exactly.
-        if (half > 0) offset = ((offset % half) + half) % half;
+        // Wrap after one full round, where the next copy takes the same place.
+        if (round > 0) offset = ((offset % round) + round) % round;
 
         // Simulation above always runs, so the band is never caught up when it
         // scrolls back into view. Only the DOM writes are skipped.
@@ -160,8 +170,8 @@ export function Marquee() {
   );
 
   const words = MARQUEE.words;
-  const run = (
-    <span className="flex shrink-0 items-center">
+  const run = (copy: number) => (
+    <span key={copy} className="flex shrink-0 items-center">
       {words.map((w) => (
         <span key={w} className="flex shrink-0 items-center">
           <span className="px-[0.14em]">{w}</span>
@@ -189,8 +199,7 @@ export function Marquee() {
             ref={track}
             className="flex w-max items-center whitespace-nowrap text-[clamp(3rem,11vw,10rem)] font-[700] leading-[0.9] tracking-[-0.04em] text-[var(--color-fg)] will-change-transform"
           >
-            {run}
-            {run}
+            {Array.from({ length: COPIES }, (_, copy) => run(copy))}
           </div>
         </div>
       </div>
