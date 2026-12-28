@@ -4,8 +4,8 @@
  *   node scripts/generate-brand.mjs
  *
  * Outputs to /public/brand: mark.svg, wordmark.svg, favicon.svg, favicon-*.png,
- * apple-touch-icon.png. The OG image is rendered separately from the live hero
- * scene (see scripts/capture-og.md) because a flat mark makes a poor OG card.
+ * apple-touch-icon.png, and /public/favicon.ico. The OG image is a capture of
+ * the live hero scene, because a flat mark makes a poor OG card.
  *
  * This is a plain .mjs script with the geometry inlined rather than importing
  * src/lib/mark/paths.ts, so that regenerating brand assets never requires a
@@ -23,14 +23,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'public', 'brand');
 
-const FG = '#F2F2F0';
-const ACCENT = '#FF5A1F';
-const BG = '#08080A';
+/** The colours come from config/colors.ts; the stylesheet has to agree. */
+const colours = await readFile(path.join(ROOT, 'src', 'config', 'colors.ts'), 'utf8');
+const colour = (name) => {
+  const hit = colours.match(new RegExp(`export const ${name} = '(#[0-9a-f]{6})'`));
+  if (!hit) throw new Error(`${name} is missing from src/config/colors.ts`);
+  return hit[1];
+};
+const FG = colour('WHITE');
+const ACCENT = colour('ACCENT');
+const BG = colour('BLACK');
 
 const GRID = { w: 100, h: 120 };
 const STEM_W = 22;
 const CHANNEL = { x: 8.5, y: 9, w: 5, h: 102 };
-const BOLT_R = 2.15;
+const BOLT_R = 1.3;
 const BOLT_Y = [26, 60, 94];
 const BOX = { x: -11, y: -2, w: 105, h: 124 };
 
@@ -134,6 +141,17 @@ async function assertInSyncWithSource() {
     ['bowl(88, 29, 17)', 'minor arc radii'],
     [`w: ${BOX.w}, h: ${BOX.h}`, 'monogram box'],
   ];
+  const css = await readFile(path.join(ROOT, 'src', 'app', 'globals.css'), 'utf8');
+  for (const [token, name] of [
+    ['--color-accent', 'ACCENT'],
+    ['--color-accent-deep', 'ACCENT_DEEP'],
+    ['--color-fg', 'WHITE'],
+    ['--color-bg', 'BLACK'],
+  ]) {
+    if (!css.includes(`${token}: ${colour(name)};`)) {
+      throw new Error(`${token} in globals.css is not ${name} from src/config/colors.ts`);
+    }
+  }
   const drift = checks.filter(([needle]) => !src.includes(needle)).map(([, name]) => name);
   if (drift.length) {
     throw new Error(
@@ -150,6 +168,20 @@ const png = async (svg, size, file, background) =>
     .resize(size, size, { fit: 'contain', background: background ?? { r: 0, g: 0, b: 0, alpha: 0 } })
     .png({ compressionLevel: 9 })
     .toFile(path.join(OUT, file));
+
+/** One PNG in an ICO wrapper: a 6-byte header, one 16-byte entry, the PNG. */
+function ico(data, size) {
+  const head = Buffer.alloc(22);
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(1, 4);
+  head.writeUInt8(size, 6);
+  head.writeUInt8(size, 7);
+  head.writeUInt16LE(1, 10);
+  head.writeUInt16LE(32, 12);
+  head.writeUInt32LE(data.length, 14);
+  head.writeUInt32LE(22, 18);
+  return Buffer.concat([head, data]);
+}
 
 async function main() {
   await assertInSyncWithSource();
@@ -169,6 +201,11 @@ async function main() {
 
   // .ico for legacy crawlers and pinned tabs.
   await sharp(Buffer.from(favicon)).resize(48, 48).toFormat('png').toFile(path.join(OUT, 'favicon-48.png'));
+
+  await writeFile(
+    path.join(ROOT, 'public', 'favicon.ico'),
+    ico(await sharp(Buffer.from(favicon)).resize(32, 32).png({ compressionLevel: 9 }).toBuffer(), 32),
+  );
 
   console.log('brand assets written to public/brand');
 }

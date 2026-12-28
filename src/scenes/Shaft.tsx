@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 import { SHAFT } from '@/config/animation';
+import { ACCENT, GREY, WHITE } from '@/config/colors';
 import { GLSL3, glsl } from '@/lib/glsl';
 import { travelHandle } from '@/scenes/handles';
 import { prewarm } from '@/scenes/prewarm';
@@ -147,6 +148,7 @@ export function Shaft({ quality }: { quality: 'high' | 'low' }) {
         uTrail: { value: S.dust.trail },
         uMaxLen: { value: S.dust.maxLength },
         uOpacity: { value: 0 },
+        uAccent: { value: new THREE.Color(ACCENT) },
       },
       transparent: true,
       depthWrite: false,
@@ -199,7 +201,7 @@ export function Shaft({ quality }: { quality: 'high' | 'low' }) {
         canvas.height = Math.ceil(px * 1.5);
         ctx.font = font;
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = e.datum ? '#f2f2f0' : '#8a8a85';
+        ctx.fillStyle = e.datum ? WHITE : GREY;
         let x = px * 0.2;
         for (const ch of e.text) {
           ctx.fillText(ch, x, canvas.height / 2);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 import { GLASS } from '@/config/animation';
+import { ACCENT, WHITE } from '@/config/colors';
 import { lensUniforms, withLens } from '@/scenes/lens';
 
 /**
@@ -162,7 +163,7 @@ export function createMaterials() {
  * the colour looks like it is coming from inside the channel rather than
  * covering it. Second the grade is pushed above 1 at the centre, which is what
  * puts it over the bloom threshold and gives the surrounding graphite a faint
- * warm bounce.
+ * red bounce.
  *
  * The gradient is computed from object-space Y in a shader injection rather
  * than from a texture, because the extrusion's UVs are in design-grid units
@@ -170,12 +171,13 @@ export function createMaterials() {
  */
 function createEmberMaterial(roughnessMap: THREE.Texture) {
   const mat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#5a1c07'),
+    // The anodised strip's own body: the accent at a tenth of its light.
+    color: new THREE.Color(ACCENT).multiplyScalar(0.1),
     metalness: 0.9,
     roughness: 0.22,
     roughnessMap,
     envMapIntensity: 1.7,
-    emissive: new THREE.Color('#ff5a1f'),
+    emissive: new THREE.Color(ACCENT),
     // Read together with the ×1.5 in the shader below: the centre lands around
     // 0.8, which crosses the bloom threshold, and the ends fall to ~0.05.
     emissiveIntensity: 0.5,
@@ -309,7 +311,7 @@ export function createXrayEdgeMaterial() {
 /** Wireframe state — edges only, plus a fresnel ghost of the solid behind them. */
 export function createEdgeMaterial() {
   return new THREE.LineBasicMaterial({
-    color: new THREE.Color('#f2f2f0'),
+    color: new THREE.Color(WHITE),
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -378,7 +380,7 @@ export function createGlassMaterials(count: number, isEmber: (i: number) => bool
     // indices line up with `parts`, and it simply never becomes visible.
     const ember = isEmber(i);
     const m = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(ember ? '#ffb089' : '#e8eef8'),
+      color: new THREE.Color(ember ? ACCENT : '#e8eef8'),
       // A dielectric. Any metalness here and it stops transmitting and starts
       // looking like dirty chrome.
       metalness: 0,
@@ -388,7 +390,7 @@ export function createGlassMaterials(count: number, isEmber: (i: number) => bool
       ior: GLASS.ior,
       envMapIntensity: GLASS.envMapIntensity,
       attenuationColor: new THREE.Color(
-        ember ? GLASS.emberAttenuationColor : GLASS.attenuationColor,
+        ember ? ACCENT : GLASS.attenuationColor,
       ),
       attenuationDistance: ember
         ? GLASS.emberAttenuationDistance

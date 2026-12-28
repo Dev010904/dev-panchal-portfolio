@@ -4,6 +4,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { memo, useEffect } from 'react';
 
 import { markBootStep } from '@/lib/boot';
+import { ACCENT } from '@/config/colors';
 
 /**
  * THE STUDIO — three-point lighting for a near-black machined subject.
@@ -30,7 +31,7 @@ import { markBootStep } from '@/lib/boot';
  *   KEY    — large soft box, front-top-left. Establishes the form.
  *   RIM    — cold steel (#3A6EA5), hard and narrow, back-left. This is the
  *            single most important light: it draws the silhouette.
- *   KICKER — ember (#FF5A1F), back-right, low. One warm line so the object
+ *   KICKER — the accent red, back-right, low. One coloured line so the object
  *            is not monochrome. Restraint here is the difference between
  *            "photographed" and "gamer peripheral".
  */
@@ -107,11 +108,11 @@ export const Stage = memo(function Stage({ mobile }: { mobile: boolean }) {
           scale={[5, 0.38, 1]}
         />
 
-        {/* KICKER — the one warm light. Back-right, low, narrow. */}
+        {/* KICKER — the one coloured light. Back-right, low, narrow. */}
         <Lightformer
           form="rect"
           intensity={6.4}
-          color="#ff5a1f"
+          color={ACCENT}
           position={[5.4, -1.2, -4.6]}
           rotation={[0, -1.05, 0]}
           scale={[0.42, 7, 1]}

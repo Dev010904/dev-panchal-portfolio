@@ -78,7 +78,7 @@ drift check that reads `paths.ts` and fails loudly if the two disagree.
 | `major-arc` | Full-height bowl. Stem + this = **D**. Sits furthest back. | graphite |
 | `minor-arc` | Half-height bowl. Stem + this = **P**. Sits forward. | graphite |
 | `shim-a` / `shim-b` | Thin backing straps. Structurally nothing; they give the rim light more edges and the exploded view its depth. | steel |
-| `inlay` | Anodised strip seated in the spine's channel, drilled for the pins. **The only accent in the entire identity.** | ember |
+| `inlay` | Anodised strip seated in the spine's channel, drilled for the pins. **The only accent in the entire identity.** | ember (the accent red) |
 | `pins` | Locating pins through the inlay's holes. Instanced. | steel |
 
 ### Two things that were wrong first time

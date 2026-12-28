@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 import { TRAVEL, WORK, WORK_ORIGIN_Y } from '@/config/animation';
+import { ACCENT } from '@/config/colors';
 import { cards, primaryLink, type Project } from '@/data/projects';
 import { GLSL3, glsl } from '@/lib/glsl';
 import { drawHeadline } from '@/lib/headlineTexture';
@@ -412,7 +413,7 @@ function Card({
       uHover: { value: 0 },
       uReveal: { value: 0 },
       uRadius: { value: A.radius },
-      uAccent: { value: new THREE.Color('#ff5a1f') },
+      uAccent: { value: new THREE.Color(ACCENT) },
       uFlex: { value: 0 },
       uChroma: { value: 0 },
     }),
@@ -579,7 +580,7 @@ function Headline() {
         uValue: { value: linear },
         uShow: { value: 1 },
         uTime: { value: 0 },
-        uEmber: { value: new THREE.Color('#ff5a1f') },
+        uEmber: { value: new THREE.Color(ACCENT) },
       },
       transparent: true,
       depthWrite: false,

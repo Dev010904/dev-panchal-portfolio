@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 import { FOOTER } from '@/config/animation';
+import { GREY } from '@/config/colors';
 import { GLSL3, glsl } from '@/lib/glsl';
 import frag from '@/shaders/footerGrid.frag';
 import vert from '@/shaders/fullscreen.vert';
@@ -49,7 +50,7 @@ export function FooterFloor() {
       uBreath: { value: 0 },
       uCursorRadius: { value: FOOTER.cursor.radius },
       uCursorDisplace: { value: FOOTER.cursor.displace },
-      uColor: { value: new THREE.Color('#8a8a85') },
+      uColor: { value: new THREE.Color(GREY) },
     }),
     [],
   );

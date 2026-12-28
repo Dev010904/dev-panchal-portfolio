@@ -486,4 +486,4 @@ function TitleBlock() {
 }
 
 /** The sheet's colour, for the strip behind the top bar. See .sheet-paper. */
-const PAPER = '#efeee9';
+const PAPER = 'var(--color-paper)';

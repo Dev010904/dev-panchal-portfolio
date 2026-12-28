@@ -1,4 +1,5 @@
 import { MONOGRAM_BOX, PARTS, type Cmd, type Outline } from './paths';
+import { ACCENT, WHITE } from '@/config/colors';
 
 /**
  * The flat mark. Same numbers as the 3D object — see paths.ts.
@@ -97,7 +98,7 @@ export interface MarkSvgOptions {
 }
 
 export function markSvg(opts: MarkSvgOptions = {}): string {
-  const { fg = '#F2F2F0', accent = '#FF5A1F', bg, sized = true } = opts;
+  const { fg = WHITE, accent = ACCENT, bg, sized = true } = opts;
   const b = MONOGRAM_BOX;
   const size = opts.size ?? 64;
 
@@ -125,7 +126,7 @@ export function markSvg(opts: MarkSvgOptions = {}): string {
 
 /** Mark + "DEV PANCHAL" set in a geometric grotesque, drawn as a lockup. */
 export function wordmarkSvg(opts: { fg?: string; accent?: string } = {}): string {
-  const { fg = '#F2F2F0', accent = '#FF5A1F' } = opts;
+  const { fg = WHITE, accent = ACCENT } = opts;
   const b = MONOGRAM_BOX;
   const glyph = FLAT_ORDER.map((id) => {
     const p = PARTS.find((x) => x.id === id)!;

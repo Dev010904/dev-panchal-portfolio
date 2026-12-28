@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 import { BLAST } from '@/config/animation';
+import { ACCENT } from '@/config/colors';
 import { GLSL3, glsl } from '@/lib/glsl';
 import { createNoiseTexture } from '@/lib/noiseTexture';
 import { blastHandle, blastLensHandle, markHandles } from '@/scenes/handles';
@@ -110,6 +111,7 @@ export function BlastFX({ quality }: { quality: 'high' | 'low' }) {
         uViewport: { value: new THREE.Vector2(1, 1) },
         uIntensity: { value: 1 },
         uTime: { value: 0 },
+        uAccent: { value: new THREE.Color(ACCENT) },
       },
       transparent: true,
       depthWrite: false,
@@ -144,10 +146,10 @@ export function BlastFX({ quality }: { quality: 'high' | 'low' }) {
       flatShading: true,
     });
     const hot = new THREE.MeshStandardMaterial({
-      color: '#1a1614',
+      color: '#161616',
       roughness: 0.55,
       metalness: 0.3,
-      emissive: new THREE.Color('#ff5a1f'),
+      emissive: new THREE.Color(ACCENT),
       emissiveIntensity: 0,
       flatShading: true,
     });
@@ -179,6 +181,7 @@ export function BlastFX({ quality }: { quality: 'high' | 'low' }) {
         uTime: { value: 0 },
         uEmit: { value: F.fire.emit },
         uSoot: { value: F.fire.soot },
+        uAccent: { value: new THREE.Color(ACCENT) },
       },
       transparent: true,
       depthWrite: false,
@@ -219,7 +222,11 @@ export function BlastFX({ quality }: { quality: 'high' | 'low' }) {
       vertexShader: glsl(billboardVert),
       fragmentShader: glsl(flashFrag),
       glslVersion: GLSL3,
-      uniforms: { uSize: { value: F.flash.size }, uIntensity: { value: 0 } },
+      uniforms: {
+        uSize: { value: F.flash.size },
+        uIntensity: { value: 0 },
+        uAccent: { value: new THREE.Color(ACCENT) },
+      },
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -228,7 +235,7 @@ export function BlastFX({ quality }: { quality: 'high' | 'low' }) {
   }, []);
 
   const fireLight = useMemo(() => {
-    const light = new THREE.PointLight(F.light.color, 0, F.light.distance, 2);
+    const light = new THREE.PointLight(ACCENT, 0, F.light.distance, 2);
     light.visible = false;
     return light;
   }, []);
@@ -407,7 +414,7 @@ export function BlastFX({ quality }: { quality: 'high' | 'low' }) {
       sparks.vel[i * 3 + 2] = dir.z * speed;
       sparks.life[i] = sparks.max[i] = ember ? range(F.sparks.ember.life) : range(F.sparks.life);
       sparks.width[i] = ember ? rand(0.9, 1.5) : rand(0.55, 1.3);
-      // Embers are born orange and never see white; a filing is born at a
+      // Embers are born red and never see white; a filing is born at a
       // heat that decides whether it ever does.
       sparks.heat[i] = ember ? rand(0.5, 0.68) : rand(0.78, 1);
       sparks.seed[i] = Math.random();

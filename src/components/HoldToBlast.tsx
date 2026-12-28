@@ -48,7 +48,7 @@ import { useScene } from '@/store/scene';
  * read as the type lagging the explosion rather than being thrown by it. At
  * screen scale a real blast front is effectively instant. The strike is a
  * damped spring on top of the held push: out past its rest offset, back, and
- * settled within a second, which is how a real impact reads. A warm flash is
+ * settled within a second, which is how a real impact reads. A red flash is
  * thrown across the scene layer underneath the type, never over it.
  *
  * `data-blast="chrome"` marks page furniture — the header, the rail, the
@@ -390,7 +390,7 @@ export function HoldToBlast() {
     <>
       {/* The detonation's light on the page. Above the canvas (z-0) and below
           the content (z-10): it lights the room, and the type stays crisp on
-          top of it. Warm white into the ember — the palette's only colours. */}
+          top of it. White into the accent — the palette's only colours. */}
       <div
         ref={flashEl}
         aria-hidden="true"
@@ -401,7 +401,7 @@ export function HoldToBlast() {
           // has to be clean. Opacity is then a compositor-only change.
           willChange: 'opacity',
           background:
-            'radial-gradient(circle at var(--bx, 70%) var(--by, 45%), rgba(255,236,214,0.95) 0%, rgba(255,120,60,0.34) 14%, rgba(255,90,31,0) 46%)',
+            'radial-gradient(circle at var(--bx, 70%) var(--by, 45%), rgba(255,255,255,0.95) 0%, color-mix(in srgb, var(--color-accent) 40%, transparent) 14%, transparent 46%)',
         }}
       />
       <div
@@ -409,11 +409,11 @@ export function HoldToBlast() {
         aria-hidden="true"
         className="pointer-events-none fixed z-[115] h-28 w-28 rounded-full opacity-0"
         // A thin ring that closes in over the hold, not a glowing disc.
-        // The heavy inset shadow that used to be here bloomed into a soft orange
+        // The heavy inset shadow that used to be here bloomed into a soft
         // ball that read as an effect in its own right rather than as a readout.
         style={{
           border: '1px solid var(--color-accent)',
-          boxShadow: '0 0 0 1px rgba(255, 90, 31, 0.12)',
+          boxShadow: '0 0 0 1px color-mix(in srgb, var(--color-accent) 12%, transparent)',
           transform: 'translate(-50%,-50%) scale(1.15)',
         }}
       />

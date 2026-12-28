@@ -15,6 +15,7 @@ import {
   TRAVEL,
   type ShotName,
 } from '@/config/animation';
+import { ACCENT, GREY } from '@/config/colors';
 import { blastHandle, glassHandle, travelHandle } from '@/scenes/handles';
 import { MARK_LAYER } from '@/scenes/lightDepth';
 import { GLSL3, glsl } from '@/lib/glsl';
@@ -200,8 +201,8 @@ export function MarkObject({
           uPointSize: { value: quality === 'high' ? 1.7 : 1.4 },
           uPixelRatio: { value: 1 },
           uScale: { value: 1 },
-          uColor: { value: new THREE.Color('#8a8a85') },
-          uAccent: { value: new THREE.Color('#ff5a1f') },
+          uColor: { value: new THREE.Color(GREY) },
+          uAccent: { value: new THREE.Color(ACCENT) },
           uOpacity: { value: 0 },
         },
       }),

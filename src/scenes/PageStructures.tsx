@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 import { ARCHIVE, PAGE_ORIGIN } from '@/config/animation';
+import { ACCENT } from '@/config/colors';
 import { credentials } from '@/data/credentials';
 import {
   buildArchive,
@@ -16,9 +17,6 @@ import {
 import { createMaterials, createSeamMaterial } from '@/scenes/materials';
 import { archiveHandle } from '@/scenes/handles';
 import { sceneState, useScene } from '@/store/scene';
-
-/** The one anodised seam's colour — the site's single accent. */
-const ARCHIVE_ACCENT = '#ff5a1f';
 
 /**
  * The interior pages' 3D structures.
@@ -240,7 +238,7 @@ function Archive() {
       scale: new THREE.Vector3(),
       colour: new THREE.Color(),
       cool: new THREE.Color('#c4d2e6'),
-      ember: new THREE.Color(ARCHIVE_ACCENT),
+      ember: new THREE.Color(ACCENT),
       /** Per-plate hover weight, damped so the lift is not a switch. */
       lift: new Float32Array(built.plates.length),
       scrollFan: 0,

@@ -900,9 +900,9 @@ export const BLAST = {
    *   flash      the first two or three frames: a white-hot point and the
    *              metal's reflections flaring, then gone
    *   fire       a fireball of rolling billows, white at the heart, cooling
-   *              outward through yellow, orange and red, the cooled edges
+   *              outward through red and dark red, the cooled edges
    *              turning to soot as the whole thing lifts
-   *   light      the fire LIGHTS the parts flying off it — warm, flickering,
+   *   light      the fire LIGHTS the parts flying off it — red, flickering,
    *              dying with the heat. Without it the debris reads as pasted on
    *   shockwave  not a drawn ring: a pressure front, seen only by how it bends
    *              the picture behind it as it races out (post pass, see
@@ -916,7 +916,7 @@ export const BLAST = {
    * What it replaced, measured off the deployed page frame by frame: a flat
    * beige disc for the fire, a bright white circle for the front (the one
    * element that read as drawn on), and 320 uniform white streaks that looked
-   * like a starfield. The palette holds: white heat, fire, the ember, soot.
+   * like a starfield. The palette holds: white heat, the accent red, soot.
    * Nothing here costs a thing at rest — every mesh and the light are hidden
    * until a detonation and hidden again after, and the lens terms sit behind a
    * uniform branch that is never taken while they are zero.
@@ -953,7 +953,7 @@ export const BLAST = {
       soot: 0.62,
     },
     /** The fire's light on the parts. Candela at peak, reach in world units, 1/e seconds. */
-    light: { intensity: 7, distance: 7, cool: 0.3, color: '#ff7a33' },
+    light: { intensity: 7, distance: 7, cool: 0.3 },
     /**
      * The pressure front, in the post pass. `radius` is where it ends, in
      * screen heights from the mark; `width` its thickness at the start and
@@ -968,7 +968,7 @@ export const BLAST = {
      * speed toward the slow end so a few fly far and most do not — a uniform
      * spread is what read as a starfield. `trail` is the seconds of travel a
      * streak shows (motion blur); `width` is in CSS pixels. `embers` is the
-     * fraction that are slow, buoyant, orange and long-lived instead.
+     * fraction that are slow, buoyant, red and long-lived instead.
      */
     sparks: {
       count: 240,
@@ -1974,7 +1974,6 @@ export const GLASS = {
   attenuationDistance: 4.0,
   attenuationColor: '#9fb4d0',
   emberAttenuationDistance: 1.1,
-  emberAttenuationColor: '#ff8a4f',
   /**
    * THE HERO HOVER. Slow in, slower out — a snap here would read as a
    * rollover state on a button rather than as a material change in an object.

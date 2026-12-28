@@ -15,7 +15,7 @@ uniform vec2 uFog;      // depth at which a point starts to fade, and is gone
  * tight — a wide glow at 46k points turns the whole field into fog and you
  * lose the letterforms entirely.
  *
- * Displaced particles shift toward ember. That is the only feedback the Lab
+ * Displaced particles shift to the accent. That is the only feedback the Lab
  * gives, and it is enough: you can see exactly what your cursor touched and
  * watch the heat drain out of the field as it settles.
  */
@@ -31,8 +31,9 @@ void main() {
   // fixed one the whole field was nine tenths faded there.
   float fog = 1.0 - smoothstep(uFog.x, uFog.y, vDepth);
 
-  vec3 col = mix(uColor, uAccent, vEnergy * 0.92);
-  col += vEnergy * 0.35;
+  // Brighter in its own hue. Adding plain white here is what turned a red point
+  // pink, and the step from grey is quick for the same reason.
+  vec3 col = mix(uColor, uAccent * (1.0 + vEnergy), smoothstep(0.0, 0.5, vEnergy));
 
   float a = disc * uOpacity * fog * (0.55 + vEnergy * 0.9);
   fragColor = vec4(col, a);

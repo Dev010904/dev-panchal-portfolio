@@ -6,12 +6,12 @@ precision highp float;
  * A real fireball is not a lit disc. It is a cluster of rolling billows, each
  * white at its heart and cooling outward, the cooled edges turning to soot
  * while the core still burns — so the ball is bright inside and dark-rimmed,
- * and as a whole it goes white → yellow → orange → red → smoke in about a
- * second while it lifts.
+ * and as a whole it goes white → red → dark red → smoke in about a second
+ * while it lifts.
  *
  * Each pixel works out a TEMPERATURE — the billow's own heat (from the CPU),
  * hotter toward its centre and in its densest folds — and everything else
- * follows from that one number: the colour off a blackbody ramp, how much
+ * follows from that one number: the colour off a heat ramp, how much
  * light it gives, and how much soot it leaves.
  *
  * Output is premultiplied (blend ONE, ONE_MINUS_SRC_ALPHA): rgb is the light
@@ -29,6 +29,7 @@ uniform sampler2D uNoise;
 uniform float uTime;  // seconds since the detonation
 uniform float uEmit;  // light output
 uniform float uSoot;  // smoke opacity once cold
+uniform vec3 uAccent; // the one colour, linear
 
 varying vec2 vUv;
 varying float vHeat;
@@ -38,17 +39,19 @@ varying float vSeed;
 out vec4 fragColor;
 
 /**
- * Heat → linear radiance. Above 1.0 on purpose for the hot end: it is what
- * crosses the bloom threshold, and the channels clip toward yellow-white the
- * way an overexposed flame does on a sensor.
+ * Heat → linear radiance, in ONE hue: every step is the accent at another
+ * strength, and only the very hottest goes to white. The red steps stay low,
+ * because the billows overlap and add up: past the clipping point a red has
+ * nowhere to go and the folds would melt into one flat patch. The step to
+ * white is short, so there is no wide pink band between the two.
  */
-vec3 blackbody(float t) {
+vec3 heatRamp(float t) {
   vec3 c = vec3(0.0);
-  c = mix(c, vec3(0.1, 0.012, 0.002), smoothstep(0.06, 0.18, t));   // last glow
-  c = mix(c, vec3(0.62, 0.085, 0.012), smoothstep(0.16, 0.34, t));  // deep red
-  c = mix(c, vec3(2.0, 0.6, 0.1), smoothstep(0.32, 0.56, t));       // orange
-  c = mix(c, vec3(3.4, 2.0, 0.6), smoothstep(0.54, 0.84, t));       // yellow
-  c = mix(c, vec3(4.2, 3.6, 2.6), smoothstep(0.84, 1.15, t));       // white heat
+  c = mix(c, uAccent * 0.07, smoothstep(0.06, 0.18, t));  // last glow
+  c = mix(c, uAccent * 0.32, smoothstep(0.16, 0.38, t));  // dark red
+  c = mix(c, uAccent * 0.9, smoothstep(0.36, 0.64, t));   // red
+  c = mix(c, uAccent * 2.2, smoothstep(0.6, 0.84, t));    // full red
+  c = mix(c, vec3(4.0), smoothstep(0.8, 1.02, t));        // white heart
   return c;
 }
 
@@ -75,12 +78,12 @@ void main() {
 
   float t = vHeat * (1.15 - 0.6 * r) * (0.45 + detail * 1.1);
 
-  vec3 emit = blackbody(t) * uEmit;
+  vec3 emit = heatRamp(t) * uEmit;
   // Soot takes over where it has cooled. A little of the dying glow is left
   // in it, so the edge of the smoke is lit from inside for a moment.
   float soot = 1.0 - smoothstep(0.1, 0.42, t);
   float a = density * soot * uSoot * vFade;
-  vec3 smoke = vec3(0.0065, 0.006, 0.0062) + blackbody(t * 1.6) * 0.04;
+  vec3 smoke = vec3(0.0062) + heatRamp(t * 1.6) * 0.04;
 
   fragColor = vec4(emit * density * vFade + smoke * a, a);
 }

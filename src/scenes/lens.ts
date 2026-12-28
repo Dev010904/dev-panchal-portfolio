@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 import { LENS } from '@/config/animation';
+import { ACCENT } from '@/config/colors';
 import { glsl } from '@/lib/glsl';
 import { CENTER, MARK_SCALE, PINS } from '@/lib/mark/paths';
 import xray from '@/shaders/lib/xray.glsl';
@@ -46,7 +47,7 @@ export const lensUniforms = {
   uLensRimValue: { value: LENS.values.rim },
   /** Cold steel. The one hue in the identity that is allowed to be structural. */
   uLensTint: { value: new THREE.Color('#3a6ea5') },
-  uLensAccent: { value: new THREE.Color('#ff5a1f') },
+  uLensAccent: { value: new THREE.Color(ACCENT) },
 };
 
 /**

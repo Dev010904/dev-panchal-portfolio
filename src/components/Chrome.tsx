@@ -336,7 +336,7 @@ function MenuOverlay() {
       id="menu-overlay"
       // z-[95] deliberately sits under the header's z-[100] and the menu
       // button's z-[101], so the top bar and the CLOSE control stay above it.
-      className="pointer-events-none fixed right-0 top-0 z-[95] flex h-[100dvh] flex-col justify-between overflow-y-auto bg-[#f4f3ef] px-[clamp(1.5rem,2.6vw,3rem)] pb-[clamp(2rem,5vh,3.5rem)] pt-[clamp(6rem,14vh,10rem)] text-[#0a0a0c]"
+      className="pointer-events-none fixed right-0 top-0 z-[95] flex h-[100dvh] flex-col justify-between overflow-y-auto bg-[var(--color-paper)] [--color-accent:var(--color-accent-deep)] px-[clamp(1.5rem,2.6vw,3rem)] pb-[clamp(2rem,5vh,3.5rem)] pt-[clamp(6rem,14vh,10rem)] text-[#0a0a0c]"
       // No transform here on purpose — see the note in the effect above. The
       // pre-JS paint is hidden by `visibility` alone, and GSAP owns the
       // transform from its first frame so there is nothing for it to misparse.

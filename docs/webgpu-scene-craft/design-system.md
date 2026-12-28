@@ -26,15 +26,15 @@ Dark only. There is no light mode.
 |---|---|---|
 | `--color-bg` | `#08080A` | Base. Everything sits on this. |
 | `--color-bg-raise` | `#101013` | Raised surfaces. Sparingly. |
-| `--color-fg` | `#F2F2F0` | Type. Slightly warm off-white, **never** pure `#FFF`. |
-| `--color-fg-dim` | `#8A8A85` | Body copy, labels, anything secondary. |
+| `--color-fg` | `#FFFFFF` | Type. Real white. |
+| `--color-fg-dim` | `#8A8A8A` | Body copy, labels, anything secondary. |
 | `--color-rule` | `#1E1E22` | Hairlines. The structural workhorse. |
-| `--color-accent` | `#FF5A1F` | Ember. One hover, one glint, one line. |
+| `--color-accent` | `#FF1A1A` | True red. One hover, one glint, one line. |
 | *(3D only)* | `#3A6EA5` | Cold steel rim light. **Never appears in the DOM.** |
 
 ### The accent ration
 
-On a page this dark, one warm element is a focal point; three are a theme; five
+On a page this dark, one coloured element is a focal point; three are a theme; five
 are a warning label. The ration is the design.
 
 Allowed per screen: the inlay strip on the object, **one** interactive state at

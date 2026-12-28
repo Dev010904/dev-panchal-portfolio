@@ -10,15 +10,22 @@ Dark only. There is no light mode and there will not be one.
 |---|---|---|
 | `--color-bg` | `#08080A` | Base. Everything sits on this. |
 | `--color-bg-raise` | `#101013` | Raised surfaces. Used sparingly. |
-| `--color-fg` | `#F2F2F0` | Type. Slightly warm off-white, never pure `#FFF`. |
-| `--color-fg-dim` | `#8A8A85` | Body copy, labels, anything secondary. |
+| `--color-fg` | `#FFFFFF` | Type. Real white. |
+| `--color-fg-dim` | `#8A8A8A` | Body copy, labels, anything secondary. |
 | `--color-rule` | `#1E1E22` | Hairlines. The structural workhorse. |
-| `--color-accent` | `#FF5A1F` | Ember. **One hover, one glint, one line.** |
+| `--color-accent` | `#FF1A1A` | True red. **One hover, one glint, one line.** |
+| `--color-accent-deep` | `#D4000F` | The same red for small type and thin lines on white. |
+| `--color-paper` | `#F5F5F5` | The light chapters. Neutral, no yellow in it. |
 | *(3D only)* | `#3A6EA5` | Cold steel rim light. **Never appears in the DOM.** |
+
+The two reds are written in two places: here in `app/globals.css` for the page,
+and in `config/colors.ts` for the 3D scenes and the icons. Change both, then run
+`npm run brand`; it redraws the icons and stops if the two disagree. In the code
+the accent material is still called `ember`.
 
 ### The accent rule
 
-Ember is rationed, and the ration is the point. On a page this dark, one warm
+Red is rationed, and the ration is the point. On a page this dark, one coloured
 element is a focal point; three are a theme; five are a warning label.
 
 Where it is allowed to appear, per screen:
@@ -73,7 +80,7 @@ and — unlike a card — they cannot look like a Tailwind UI block.
 
 - `<Rule />` — a hairline
 - `<CornerMarks />` — four `+` marks defining an area without drawing a box
-- `<SectionTag name="WORK" />` — ember tick, hairline, label
+- `<SectionTag name="WORK" />` — red tick, hairline, label
 
 **No numbering.** Section markers carry no `01 / 02 / 03`. Numbering a six-item
 page tells the reader nothing the scrollbar does not, and makes the site read

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 import { BLAST, LAB_GPU as G, LAB_ORIGIN_Y } from '@/config/animation';
+import { ACCENT, GREY } from '@/config/colors';
 import { GLSL3, glsl } from '@/lib/glsl';
 import {
   FullScreenPass,
@@ -208,8 +209,8 @@ export function LabFieldGPU({ enabled }: { enabled: boolean }) {
       uPointSize: { value: G.pointSize },
       uPixelRatio: { value: 1 },
       uOpacity: { value: 0 },
-      uColor: { value: new THREE.Color('#8a8a85') },
-      uAccent: { value: new THREE.Color('#ff5a1f') },
+      uColor: { value: new THREE.Color(GREY) },
+      uAccent: { value: new THREE.Color(ACCENT) },
       uSpeedScale: { value: G.speedScale },
       /**
        * Set from the tier, so the field's exposure is the same on every rung.

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 import { CONSTELLATION, CONSTELLATION_ORIGIN_Y } from '@/config/animation';
+import { ACCENT, GREY } from '@/config/colors';
 import { CLUSTERS, EDGES, STACK, clusterIndex } from '@/data/stack';
 import { GLSL3, glsl } from '@/lib/glsl';
 import { constellationHandle } from '@/scenes/handles';
@@ -218,8 +219,8 @@ export function StackConstellation() {
   const nodeUniforms = useMemo(
     () => ({
       uOpacity: { value: 0 },
-      uColor: { value: new THREE.Color('#8a8a85') },
-      uAccent: { value: new THREE.Color('#ff5a1f') },
+      uColor: { value: new THREE.Color(GREY) },
+      uAccent: { value: new THREE.Color(ACCENT) },
       uPointSize: { value: CONSTELLATION.nodeSize },
       uFit: { value: 1 },
       uPixelRatio: { value: 1 },
@@ -235,8 +236,8 @@ export function StackConstellation() {
   const edgeUniforms = useMemo(
     () => ({
       uOpacity: { value: 0 },
-      uColor: { value: new THREE.Color('#8a8a85') },
-      uAccent: { value: new THREE.Color('#ff5a1f') },
+      uColor: { value: new THREE.Color(GREY) },
+      uAccent: { value: new THREE.Color(ACCENT) },
       uEdgeOpacity: { value: CONSTELLATION.edge.opacity },
       uEdgeActive: { value: CONSTELLATION.edge.activeOpacity },
       uLift: { value: CONSTELLATION.focus.lift },

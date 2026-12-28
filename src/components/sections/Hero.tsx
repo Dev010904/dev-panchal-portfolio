@@ -47,6 +47,15 @@ function BlastGlyph() {
   );
 }
 
+/** The bolt of the lines. Drawn for the same reason: an emoji brings its own orange. */
+function BoltGlyph() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="spark h-[1.25em] w-[1.25em]" fill="currentColor">
+      <path d="M9.6 0.8 3.4 9.1h3.9L6.2 15.2l6.4-8.6H8.6z" />
+    </svg>
+  );
+}
+
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const entered = useScene((s) => s.entered);
@@ -238,9 +247,7 @@ export function Hero() {
         </span>
         <span data-blast className="t-label flex items-center gap-2">
           DARE
-          <span aria-hidden="true" className="spark text-[1.05em] leading-none">
-            ⚡
-          </span>
+          <BoltGlyph />
           TO TOUCH THE LINES
         </span>
       </div>

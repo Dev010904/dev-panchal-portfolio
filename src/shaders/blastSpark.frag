@@ -7,23 +7,19 @@ varying vec2 vQuad;
 
 uniform float uIntensity;
 uniform float uTime;
+uniform vec3 uAccent;
 
 out vec4 fragColor;
 
 /**
- * The cooling ramp: white-hot, yellow, the ember, then a dull red, then gone.
+ * The cooling ramp: white-hot, the accent red, a dull red, then gone.
  * Only a spark born at full heat ever shows white, and only for the first
  * sliver of its life — a ramp that spent 40% of every spark's life at white
  * is what turned the whole spray into a starfield.
  */
 vec3 heat(float t) {
-  vec3 white = vec3(1.0, 0.93, 0.78);
-  vec3 yellow = vec3(1.0, 0.66, 0.24);
-  vec3 ember = vec3(1.0, 0.353, 0.122);
-  vec3 red = vec3(0.45, 0.06, 0.02);
-  if (t > 0.82) return mix(yellow, white, (t - 0.82) / 0.18);
-  if (t > 0.5) return mix(ember, yellow, (t - 0.5) / 0.32);
-  return mix(red, ember, t / 0.5);
+  if (t > 0.8) return mix(uAccent, vec3(1.0), (t - 0.8) / 0.2);
+  return uAccent * mix(0.42, 1.0, min(t / 0.5, 1.0));
 }
 
 void main() {

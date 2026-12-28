@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 import { BLAST, CAMERA, LAB, LAB_ORIGIN_Y, MOBILE, SHOTS } from '@/config/animation';
+import { ACCENT } from '@/config/colors';
 import { blastHandle } from '@/scenes/handles';
 import { portraitPull } from '@/scenes/CameraRig';
 import { travelPresence } from '@/scenes/travel';
@@ -144,8 +145,8 @@ export function LabField({
       uPointSize: { value: LAB.pointSize.desktop as number },
       uPixelRatio: { value: 1 },
       uFrozen: { value: 0 },
-      uColor: { value: new THREE.Color('#d4d4ce') },
-      uAccent: { value: new THREE.Color('#ff5a1f') },
+      uColor: { value: new THREE.Color('#d4d4d4') },
+      uAccent: { value: new THREE.Color(ACCENT) },
       uOpacity: { value: 0 },
       uFog: { value: new THREE.Vector2(...LAB.fog) },
     }),
