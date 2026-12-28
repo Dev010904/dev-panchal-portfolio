@@ -1239,7 +1239,7 @@ export const WORK = {
     value: 0.38,
   },
   /** Viewport heights of pinned scroll per project. */
-  scrollPerProject: 0.95,
+  scrollPerProject: 0.7,
 } as const;
 
 /**

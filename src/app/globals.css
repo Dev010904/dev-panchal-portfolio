@@ -1077,16 +1077,16 @@ html.on-light .nav-paper {
   height: 60svh;
   background: linear-gradient(rgba(3, 4, 8, 0), rgba(3, 4, 8, 0.72) 55%, #030408);
 }
-/* One frame held, 0.85 of a viewport to open it, half of one to look at it, and
+/* One frame held, 0.7 of a viewport to open it, 0.4 to look at it, and
    a last one while the next chapter slides over. */
 .boreal-track {
   position: relative;
-  height: 350svh;
+  height: 310svh;
   background: #030408;
 }
 .boreal-land {
   position: absolute;
-  top: 112svh;
+  top: 92svh;
 }
 .boreal-frame {
   position: sticky;
@@ -1288,31 +1288,27 @@ html.on-light .nav-paper {
 .physio.is-still {
   margin-top: 0;
 }
+/* The frame flows on a phone. Where all six fit beside the title it fills the
+   screen, and stays for a third of one once it has arrived. */
 .physio-track {
   position: relative;
-  height: 320svh;
-}
-.physio.is-still .physio-track {
-  height: 100svh;
 }
 .physio-frame {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  /* On the frame and not on the track: the figure is multiplied onto it. */
+  padding-top: calc(var(--nav-h) + var(--nav-clear));
   background: linear-gradient(#cfe9dd 58%, #f1f8f5);
 }
-.physio-rail {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--nav-h) + var(--nav-clear));
+.physio-stage {
+  --gap: 0.75rem;
+  --cap: 3.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem var(--gutter) 2.5rem;
 }
-.physio-top {
-  position: absolute;
-  z-index: 2;
-  inset-inline: 0;
-  top: calc(var(--nav-h) + var(--nav-clear) + clamp(2.4rem, 7vh, 4.5rem));
+.physio-words {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.7rem, 1.8vh, 1.2rem);
 }
 .physio-soon {
   width: fit-content;
@@ -1324,7 +1320,8 @@ html.on-light .nav-paper {
   font-weight: 500;
 }
 .physio-title {
-  font-size: clamp(3rem, 8.2vw, 7.6rem);
+  padding-bottom: 0.05em;
+  font-size: clamp(3rem, 13vw, 6rem);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.045em;
@@ -1332,64 +1329,100 @@ html.on-light .nav-paper {
 .physio-title > span {
   color: #0f6e56;
 }
-.physio-figure {
-  /* No z-index: a stacking context here would keep the canvas from blending. */
-  position: absolute;
-  right: calc(var(--gutter) * 0.6);
-  bottom: clamp(3.4rem, 9.5vh, 5.75rem);
-  width: min(60vw, 100svh);
-  aspect-ratio: 720 / 345;
+/* Six cards of one size. The pictures share a scale, a floor and this green. */
+.physio-moves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
 }
-/* The picture's own backdrop is white, so multiplied it is the page. */
-.physio-figure canvas {
-  width: 100%;
-  height: 100%;
-  mix-blend-mode: multiply;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent),
-    linear-gradient(transparent, #000 12%, #000 86%, transparent);
-  mask-composite: intersect;
+.physio-moves li {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: clamp(1.1rem, 1.6vw, 1.5rem);
+  background: #f7fbf9;
+  box-shadow:
+    0 0 0 1px rgba(4, 52, 44, 0.09),
+    0 0.5rem 1.5rem rgba(4, 52, 44, 0.07);
 }
-.physio-figure svg {
+.physio-pic {
+  position: relative;
+  aspect-ratio: 288 / 360;
+  background: #deefe7;
+}
+.physio-pic > * {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.45s linear;
 }
-.physio-figure polyline {
+.physio-pic[data-on] > * {
+  opacity: 1;
+}
+.physio-pic polyline {
   fill: none;
   stroke: #f1f8f5;
-  stroke-width: 3;
+  stroke-width: 2.6;
   stroke-linejoin: round;
-  filter: drop-shadow(0 1px 3px rgba(4, 52, 44, 0.6));
+  filter: drop-shadow(0 1px 2px rgba(4, 52, 44, 0.6));
 }
-.physio-figure circle {
+.physio-pic circle {
   fill: #0f6e56;
   stroke: #f1f8f5;
-  stroke-width: 3;
+  stroke-width: 2.4;
 }
-.physio-count {
-  position: absolute;
-  z-index: 2;
-  right: var(--gutter);
-  top: calc(var(--nav-h) + var(--nav-clear) + clamp(2.4rem, 7vh, 4.5rem));
+.physio-moves p {
   display: grid;
-  width: clamp(9rem, 14.5vw, 14rem);
-  place-items: center;
-  text-align: center;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: baseline;
+  height: var(--cap);
+  /* The longest name fits the narrowest card. */
+  padding-inline: clamp(0.5rem, 6cqi, 0.85rem);
+  font-size: clamp(0.65rem, 7.7cqi, 0.8125rem);
+  line-height: 1.35;
+  color: var(--color-fg-dim);
+  white-space: nowrap;
 }
-.physio-count > svg {
+.physio-moves strong {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg);
+}
+.physio-moves p > :last-child {
+  grid-column: 1 / -1;
+}
+/* On a phone the count stays under the header while the six go by. */
+.physio-count {
+  position: sticky;
+  z-index: 3;
+  top: calc(var(--nav-h) + 0.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 99px;
+  background: #f1f8f5;
+  box-shadow: 0 0.4rem 1.4rem rgba(4, 52, 44, 0.12);
+}
+.physio-ring {
+  display: grid;
+  flex: none;
+  width: 3.1rem;
+  place-items: center;
+}
+.physio-ring > svg {
   grid-area: 1 / 1;
   width: 100%;
   transform: rotate(-90deg);
 }
-.physio-count circle {
+.physio-ring circle {
   fill: none;
   stroke: rgba(15, 110, 86, 0.16);
-  stroke-width: 7;
+  stroke-width: 8;
 }
-.physio-count circle[data-run] {
+.physio-ring circle[data-run] {
   stroke: #1d9e75;
   stroke-linecap: round;
   stroke-dasharray: 1;
@@ -1397,7 +1430,7 @@ html.on-light .nav-paper {
 }
 .physio-number {
   grid-area: 1 / 1;
-  font-size: clamp(4rem, 7.2vw, 6.8rem);
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1411,21 +1444,95 @@ html.on-light .nav-paper {
   }
 }
 .physio-word {
-  margin-top: 0.8rem;
-  font-size: clamp(1rem, 1.3vw, 1.25rem);
-  font-weight: 500;
-}
-.physio-foot {
-  position: absolute;
-  inset-inline: 0;
-  bottom: clamp(1.4rem, 4vh, 2.4rem);
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-inline: var(--gutter);
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
 }
-.physio.is-still .physio-count {
-  display: none;
+.physio-pause {
+  min-width: 5.25rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border-radius: 99px;
+  background: #d5ebe1;
+  box-shadow: 0 0 0 1px rgba(4, 52, 44, 0.12);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.25s linear;
+}
+.physio-pause:hover {
+  background: #bfe0d1;
+}
+@media (min-width: 640px) {
+  .physio-moves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 5 / 4) {
+  .physio-track {
+    height: 130svh;
+  }
+  .physio.is-still .physio-track {
+    height: 100svh;
+  }
+  .physio-frame {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .physio-stage {
+    /* A card's width, from the height two rows leave or from the page's width. */
+    --above: calc(var(--nav-h) + var(--nav-clear) + 2.9rem);
+    --below: clamp(1.25rem, 3.5vh, 2.25rem);
+    --card: min(
+      ((100svh - var(--above) - var(--below) - var(--gap)) / 2 - var(--cap)) * 0.8,
+      (58vw - var(--gap) * 2) / 3
+    );
+    --six: calc(var(--card) * 3 + var(--gap) * 2);
+    position: absolute;
+    inset: var(--above) 0 var(--below);
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 1fr) var(--six);
+    gap: 1rem clamp(2rem, 3.5vw, 4rem);
+    padding: 0 var(--gutter);
+  }
+  .physio-title {
+    font-size: min(
+      9.6rem,
+      (100vw - var(--gutter) * 2 - var(--six) - clamp(2rem, 3.5vw, 4rem)) / 5.1
+    );
+  }
+  .physio-moves {
+    grid-area: 1 / 2 / -1 / -1;
+    align-content: center;
+  }
+  .physio-count {
+    position: static;
+    align-self: end;
+    gap: clamp(1rem, 1.6vw, 1.75rem);
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .physio-ring {
+    width: min(clamp(7rem, 10.5vw, 11.5rem), 24svh);
+  }
+  .physio-number {
+    font-size: min(clamp(3.4rem, 5.4vw, 6rem), 12svh);
+  }
+  .physio-word {
+    flex: 0 1 auto;
+    gap: 0.4rem;
+    font-size: clamp(1.35rem, 2vw, 2.1rem);
+  }
+  .physio-pause {
+    background: #f1f8f5;
+  }
 }
 .physio-body {
   background: #f1f8f5;
@@ -1516,30 +1623,11 @@ html.on-light .nav-paper {
   }
 }
 @media (max-width: 767px) {
-  .physio-top .t-body {
-    max-width: 34ch;
+  .physio-stage {
+    padding-bottom: 1.5rem;
   }
-  .physio-title {
-    font-size: 3.1rem;
-  }
-  .physio-count {
-    top: auto;
-    right: auto;
-    left: 50%;
-    bottom: calc(4.6rem + 48vw);
-    width: min(8.5rem, 17svh);
-    transform: translateX(-50%);
-  }
-  .physio-number {
-    font-size: min(4rem, 8svh);
-  }
-  .physio-word {
-    margin-top: 0.4rem;
-  }
-  .physio-figure {
-    right: 0;
-    bottom: 3.6rem;
-    width: 100%;
+  .physio-body {
+    padding-block: 3rem 4rem;
   }
   /* One phone at a time, the next one showing at the edge. */
   .physio-phones {

@@ -13,66 +13,156 @@ import { useScene } from '@/store/scene';
 /**
  * PHYSIOSATHI — the second project, and the opposite of the first.
  *
- * After the film: daylight, round corners, one calm thing. The visitor does what
- * the app is for. Scrolling lifts and lowers the figure, and every time he comes
- * back down the number goes up, in both of the app's languages. The line on him is
- * the angle the app's camera reads for this exercise (shoulder, hip, knee).
+ * After the film: daylight, round corners, one calm thing. Six exercises of the
+ * app, one for each part of the body, all the same size and on the same floor.
+ * They move together and are counted to three in both of the app's languages.
  *
- * The movement is 24 frames of the app's own clip in one picture, drawn to a small
- * canvas only when the frame changes. A video would have to be sought backwards on
- * every scroll, which stutters.
+ * They move by themselves and not with the scroll: six figures tied to a wheel
+ * jump whenever somebody scrolls quickly, and a count that has to be scrolled for
+ * holds the page up.
+ *
+ * Every movement is 25 frames of the app's own pictures on one sheet, drawn to a
+ * small canvas only when the frame changes.
  */
 
 const project = projectById('physiosathi');
 
-/** The app's own plan for this exercise: eight repetitions. */
-const REPS = 8;
-/** Viewports of scroll before the first lift, and for all of them. */
-const LEAD = 0.14;
-const SPAN = 1.9;
+const SHEET = { frames: 25, cols: 5, w: 288, h: 360 };
+const LAST = SHEET.frames - 1;
 
-const SPRITE = { src: '/work/physiosathi/lift.webp', frames: 24, cols: 4, w: 720, h: 345 };
+const REPS = 3;
+/** Seconds: up, held, down, rest. Before the first one, and after the last. */
+const UP = 1.35;
+const HOLD = 0.5;
+const REST = 0.4;
+const REP = UP * 2 + HOLD + REST;
+const READY = 0.9;
+const DONE = 2.6;
+/** The ring empties over the end of the pause, before the next set. */
+const EMPTY = 0.7;
 
 const WORDS = [
   ['Ready', 'तैयार'],
   ['One', 'एक'],
   ['Two', 'दो'],
   ['Three', 'तीन'],
-  ['Four', 'चार'],
-  ['Five', 'पाँच'],
-  ['Six', 'छह'],
-  ['Seven', 'सात'],
-  ['Eight', 'आठ'],
 ] as const;
 
-/**
- * Shoulder, hip and knee in the picture (720 × 345), read off five of its frames.
- * In between they are interpolated.
- */
-const JOINTS: { f: number; p: readonly [number, number][] }[] = [
-  { f: 0, p: [[202, 220], [405, 222], [519, 91]] },
-  { f: 6.3, p: [[197, 219], [394, 206], [545, 74]] },
-  { f: 12.5, p: [[192, 217], [368, 172], [553, 77]] },
-  { f: 18.8, p: [[187, 216], [350, 139], [546, 71]] },
-  { f: 23, p: [[186, 216], [348, 132], [541, 70]] },
+type Pose = readonly [readonly [number, number], readonly [number, number], readonly [number, number]];
+
+/** The frames the joints below were read off. In between they are interpolated. */
+const KEYS = [0, 6, 12, 18, 24];
+
+/** Names as the app has them. The joints are in the sheet's own pixels (288 × 360). */
+const MOVES: { id: string; part: string; hi: string; name: string; alt: string; joints: Pose[] }[] = [
+  {
+    id: 'chin_tuck',
+    part: 'Neck',
+    hi: 'गर्दन',
+    name: 'Chin tuck',
+    alt: 'Sitting on a chair, he draws his chin straight back',
+    joints: [
+      [[102, 252], [102, 162], [118, 123]],
+      [[102, 252], [102, 162], [117, 122]],
+      [[102, 252], [102, 162], [115, 121]],
+      [[102, 252], [103, 162], [109, 120]],
+      [[102, 252], [103, 162], [107, 120]],
+    ],
+  },
+  {
+    id: 'wall_slide',
+    part: 'Shoulder',
+    hi: 'कंधा',
+    name: 'Arms up the wall',
+    alt: 'Standing at a wall, he slides his hand up',
+    joints: [
+      [[124, 91], [161, 128], [198, 113]],
+      [[124, 91], [163, 126], [198, 111]],
+      [[125, 90], [165, 109], [197, 82]],
+      [[126, 90], [165, 85], [198, 50]],
+      [[126, 90], [165, 80], [198, 45]],
+    ],
+  },
+  {
+    id: 'cat_cow',
+    part: 'Back',
+    hi: 'पीठ',
+    name: 'Round and dip the back',
+    alt: 'On hands and knees, he lets his back dip and then rounds it',
+    joints: [
+      [[72, 238], [115, 253], [155, 254]],
+      [[71, 237], [119, 254], [160, 254]],
+      [[67, 238], [118, 247], [161, 254]],
+      [[71, 238], [116, 232], [163, 254]],
+      [[79, 235], [116, 216], [158, 254]],
+    ],
+  },
+  {
+    id: 'glute_bridge',
+    part: 'Hip',
+    hi: 'कूल्हा',
+    name: 'Hip lift (bridge)',
+    alt: 'Lying on a mat with his knees bent, he lifts his hips',
+    joints: [
+      [[79, 321], [161, 322], [201, 267]],
+      [[76, 321], [156, 311], [215, 262]],
+      [[73, 322], [148, 297], [217, 260]],
+      [[72, 322], [141, 284], [213, 258]],
+      [[73, 321], [142, 282], [212, 257]],
+    ],
+  },
+  {
+    id: 'knee_extension',
+    part: 'Knee',
+    hi: 'घुटना',
+    name: 'Sit and straighten knee',
+    alt: 'Sitting on a chair, he straightens one knee',
+    joints: [
+      [[79, 253], [155, 247], [148, 315]],
+      [[78, 253], [151, 251], [193, 314]],
+      [[79, 252], [152, 250], [214, 288]],
+      [[79, 252], [153, 242], [219, 255]],
+      [[79, 252], [151, 237], [216, 234]],
+    ],
+  },
+  {
+    id: 'heel_raise',
+    part: 'Ankle',
+    hi: 'टखना',
+    name: 'Heel raise',
+    alt: 'Standing and holding a chair, he lifts his heels',
+    joints: [
+      [[87, 236], [84, 314], [115, 332]],
+      [[87, 233], [81, 310], [107, 334]],
+      [[89, 231], [81, 308], [104, 334]],
+      [[91, 231], [82, 306], [105, 334]],
+      [[91, 231], [83, 306], [104, 334]],
+    ],
+  },
 ];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-function jointsAt(frame: number): [number, number][] {
-  const i = Math.max(1, JOINTS.findIndex((k) => k.f >= frame));
-  const a = JOINTS[i - 1];
-  const b = JOINTS[i];
-  const t = clamp((frame - a.f) / (b.f - a.f));
-  return a.p.map(([x, y], k) => [x + (b.p[k][0] - x) * t, y + (b.p[k][1] - y) * t]);
+function jointsAt(joints: Pose[], frame: number): [number, number][] {
+  const i = Math.max(1, KEYS.findIndex((k) => k >= frame));
+  const t = (frame - KEYS[i - 1]) / (KEYS[i] - KEYS[i - 1]);
+  return joints[i - 1].map(([x, y], k) => {
+    const [x2, y2] = joints[i][k];
+    return [x + (x2 - x) * t, y + (y2 - y) * t];
+  });
 }
 
-function angle([s, h, k]: [number, number][]): number {
-  const a = [s[0] - h[0], s[1] - h[1]];
-  const b = [k[0] - h[0], k[1] - h[1]];
-  const c = (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1]));
-  return Math.round((Math.acos(c) * 180) / Math.PI);
+/** Where the set is after `t` seconds: the step (4 is "done"), the lift and the ring. */
+function setAt(t: number): { step: number; lift: number; run: number } {
+  const u = t - READY;
+  if (u < 0) return { step: 0, lift: 0, run: 0 };
+  const over = u - REPS * REP;
+  if (over >= 0) return { step: REPS + 1, lift: 0, run: 1 - ease(clamp((over - DONE + EMPTY) / EMPTY)) };
+  const n = Math.floor(u / REP);
+  const p = u - n * REP;
+  const lift = p < UP + HOLD ? clamp(p / UP) : 1 - clamp((p - UP - HOLD) / UP);
+  return { step: n + 1, lift: ease(lift), run: u / (REPS * REP) };
 }
 
 const SCREENS = [
@@ -93,106 +183,139 @@ const PALE = '#f1f8f5';
 
 export function PhysioSathi() {
   const root = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const bones = useRef<SVGPolylineElement>(null);
-  const dots = useRef<(SVGCircleElement | null)[]>([]);
-  const degrees = useRef<HTMLSpanElement>(null);
+  const moves = useRef<HTMLUListElement>(null);
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
   const ring = useRef<SVGCircleElement>(null);
 
   const cta = useCursorTarget<HTMLAnchorElement>();
 
   const reducedMotion = useScene((s) => s.reducedMotion);
   const near = useRef(false);
-  const sheet = useRef<HTMLImageElement | null>(null);
-  const shown = useRef(-1);
-  const frame = useRef(0);
+  const sheets = useRef<(ImageBitmap | null)[]>([]);
+  const shown = useRef<number[]>([]);
+  const seen = useRef(false);
+  const clock = useRef(0);
 
   const [close, setClose] = useState(false);
-  const [count, setCount] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [step, setStep] = useState(0);
   const [lang, setLang] = useState<'en' | 'hi'>('en');
+  const count = Math.min(step, REPS);
 
   useSectionLabel(root, 'PHYSIOSATHI', 'top 50%', 'bottom 45%', 'BORÉAL');
 
-  /** Draws the frame nearest `f`, and the line over it. */
-  const pose = useRef((f: number) => {
-    frame.current = f;
-    const i = Math.round(f);
-    const img = sheet.current;
-    const c = canvas.current;
-    if (!img || !c || i === shown.current) return;
-    shown.current = i;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    const { cols, w, h } = SPRITE;
-    ctx.drawImage(img, (i % cols) * w, Math.floor(i / cols) * h, w, h, 0, 0, w, h);
+  /** Draws one figure's frame, and the line over it. */
+  const pose = useRef((k: number, frame: number) => {
+    const sheet = sheets.current[k];
+    const card = cards.current[k];
+    if (!sheet || !card || shown.current[k] === frame) return;
+    shown.current[k] = frame;
+    const { cols, w, h } = SHEET;
+    card
+      .querySelector('canvas')
+      ?.getContext('2d')
+      ?.drawImage(sheet, (frame % cols) * w, Math.floor(frame / cols) * h, w, h, 0, 0, w, h);
 
-    const j = jointsAt(i);
-    bones.current?.setAttribute('points', j.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '));
-    j.forEach(([x, y], k) => {
-      dots.current[k]?.setAttribute('cx', x.toFixed(1));
-      dots.current[k]?.setAttribute('cy', y.toFixed(1));
+    const j = jointsAt(MOVES[k].joints, frame);
+    card
+      .querySelector('polyline')
+      ?.setAttribute('points', j.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '));
+    card.querySelectorAll('circle').forEach((c, i) => {
+      c.setAttribute('cx', j[i][0].toFixed(1));
+      c.setAttribute('cy', j[i][1].toFixed(1));
     });
-    if (degrees.current) degrees.current.textContent = `${angle(j)}°`;
+    card.dataset.on = '';
   });
 
+  // The pictures load when the chapter is near, and are kept decoded: six large
+  // sheets decoded again in the middle of a movement would show.
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    let gone = false;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
         setClose(true);
-        const img = new Image();
-        img.src = SPRITE.src;
-        img
-          .decode()
-          .then(() => {
-            sheet.current = img;
-            pose.current(frame.current);
-          })
-          .catch(() => {});
+        void Promise.allSettled(
+          MOVES.map(async (m, k) => {
+            const res = await fetch(`/work/physiosathi/${m.id}.webp`);
+            if (!res.ok) return;
+            const sheet = await createImageBitmap(await res.blob());
+            if (gone) {
+              sheet.close();
+              return;
+            }
+            sheets.current[k] = sheet;
+            pose.current(k, useScene.getState().reducedMotion ? LAST : 0);
+          }),
+        ).then(() => {
+          if (!gone) setReady(true);
+        });
       },
       { rootMargin: '150% 0px' },
+    );
+    io.observe(el);
+    return () => {
+      gone = true;
+      io.disconnect();
+      sheets.current.forEach((b) => b?.close());
+      sheets.current = [];
+      shown.current = [];
+    };
+  }, []);
+
+  // A set begins when the six are in view, and from the start when they come back.
+  useEffect(() => {
+    const el = moves.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        // A busy page reports "in" and "out" in one go; only the last one is true.
+        const entry = entries[entries.length - 1];
+        if (entry.intersectionRatio >= 0.3) seen.current = true;
+        else if (!entry.isIntersecting) {
+          seen.current = false;
+          clock.current = 0;
+        }
+      },
+      { threshold: [0, 0.3] },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // Reduced motion: no count, just the top of every movement.
+  useEffect(() => {
+    if (reducedMotion) MOVES.forEach((_, k) => pose.current(k, LAST));
+  }, [reducedMotion]);
+
+  useTicker((delta) => {
+    if (!seen.current) return;
+    // A tab that was in the background comes back with one very long frame.
+    clock.current = (clock.current + Math.min(delta, 0.1)) % (READY + REPS * REP + DONE);
+    const at = setAt(clock.current);
+    MOVES.forEach((_, k) => pose.current(k, Math.round(at.lift * LAST)));
+    if (ring.current) ring.current.style.strokeDashoffset = String(1 - at.run);
+    if (at.step !== step) setStep(at.step);
+  }, ready && !paused && !reducedMotion);
+
   useGsap(
     () => {
       const el = root.current;
-      const trackEl = track.current;
-      if (!el || !trackEl) return;
-
-      const update = () => {
-        // Reduced motion: no held frame and no lifts, just the top of the movement.
-        const r = trackEl.getBoundingClientRect();
-        const vh = window.innerHeight;
-        const d = reducedMotion ? 0 : -r.top / vh - LEAD;
-        const reps = clamp(d / SPAN) * REPS;
-        const done = Math.min(REPS, Math.floor(reps + 1e-4));
-        const phase = reps - done;
-        const lift = reducedMotion ? 1 : ease(phase < 0.5 ? phase * 2 : (1 - phase) * 2);
-        pose.current(lift * (SPRITE.frames - 1));
-        setCount(done);
-        if (ring.current) ring.current.style.strokeDashoffset = String(1 - reps / REPS);
-      };
-
+      if (!el) return;
       ScrollTrigger.create({
         trigger: el,
         start: 'top bottom',
         end: 'bottom top',
-        onUpdate: update,
-        onRefresh: update,
         onToggle: (self) => {
           near.current = self.isActive;
           if (!self.isActive) reportSurface('physiosathi', null);
         },
       });
-      update();
       return () => reportSurface('physiosathi', null);
     },
     [reducedMotion],
@@ -218,7 +341,7 @@ export function PhysioSathi() {
       aria-label="PhysioSathi"
       className={`physio relative z-[2] ${reducedMotion ? 'is-still' : ''}`}
     >
-      <div ref={track} className="physio-track">
+      <div className="physio-track">
         <div className="physio-frame">
           <div className="grid12 physio-rail">
             <div className="col-span-12 flex items-baseline justify-between gap-4">
@@ -229,8 +352,8 @@ export function PhysioSathi() {
             </div>
           </div>
 
-          <div className="grid12 physio-top">
-            <div className="col-span-12 flex flex-col gap-[clamp(0.7rem,1.8vh,1.2rem)] md:col-span-7">
+          <div className="physio-stage">
+            <div className="physio-words">
               <span className="physio-soon">Coming soon</span>
               <h2 className="physio-title">
                 Physio<span>Sathi</span>
@@ -239,47 +362,62 @@ export function PhysioSathi() {
                 {project.summary}
               </p>
             </div>
-          </div>
 
-          {/* The count, which the visitor's scroll is making. */}
-          <div className="physio-count" aria-hidden="true">
-            <svg viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="54" />
-              <circle ref={ring} cx="60" cy="60" r="54" pathLength={1} data-run />
-            </svg>
-            <span className="physio-number" key={count}>
-              {count}
-            </span>
-            <span className="physio-word">
-              {WORDS[count][0]} · <span lang="hi">{WORDS[count][1]}</span>
-            </span>
-          </div>
+            {!reducedMotion && (
+              <div className="physio-count">
+                <div className="physio-ring" aria-hidden="true">
+                  <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" />
+                    <circle ref={ring} cx="60" cy="60" r="54" pathLength={1} data-run />
+                  </svg>
+                  <span className="physio-number" key={count}>
+                    {count}
+                  </span>
+                </div>
+                <div className="physio-word" aria-hidden="true">
+                  <span>
+                    {WORDS[count][0]} · <span lang="hi">{WORDS[count][1]}</span>
+                  </span>
+                  <span className="t-label">{step > REPS ? 'ONE SET DONE' : 'SIX EXERCISES'}</span>
+                </div>
+                <button
+                  type="button"
+                  className="physio-pause"
+                  aria-label={paused ? 'Play the exercises' : 'Pause the exercises'}
+                  onClick={() => setPaused((p) => !p)}
+                >
+                  {paused ? 'Play' : 'Pause'}
+                </button>
+              </div>
+            )}
 
-          <div className="physio-figure" role="img" aria-label="A man lying on a mat lifts and lowers his hips. A line from shoulder to hip to knee shows the angle the app reads.">
-            <canvas ref={canvas} width={SPRITE.w} height={SPRITE.h} />
-            <svg viewBox={`0 0 ${SPRITE.w} ${SPRITE.h}`} aria-hidden="true">
-              <polyline ref={bones} points="202,220 405,222 519,91" />
-              {[0, 1, 2].map((k) => (
-                <circle
-                  key={k}
-                  ref={(c) => {
-                    dots.current[k] = c;
-                  }}
-                  r="6"
-                  cx={JOINTS[0].p[k][0]}
-                  cy={JOINTS[0].p[k][1]}
-                />
+            <ul ref={moves} className="physio-moves" aria-label="Six exercises of the app">
+              {MOVES.map((m, k) => (
+                <li key={m.id}>
+                  <div
+                    ref={(c) => {
+                      cards.current[k] = c;
+                    }}
+                    className="physio-pic"
+                    role="img"
+                    aria-label={m.alt}
+                  >
+                    <canvas width={SHEET.w} height={SHEET.h} />
+                    <svg viewBox={`0 0 ${SHEET.w} ${SHEET.h}`} aria-hidden="true">
+                      <polyline />
+                      <circle r="5" />
+                      <circle r="5" />
+                      <circle r="5" />
+                    </svg>
+                  </div>
+                  <p>
+                    <strong>{m.part}</strong>
+                    <span lang="hi">{m.hi}</span>
+                    <span>{m.name}</span>
+                  </p>
+                </li>
               ))}
-            </svg>
-          </div>
-
-          <div className="physio-foot">
-            <span className="t-label">
-              {reducedMotion ? 'HIP LIFT' : count >= REPS ? 'ONE SET DONE' : 'SCROLL TO LIFT'}
-            </span>
-            <span className="t-label">
-              HIP ANGLE <span ref={degrees} className="tabular-nums text-[var(--color-fg)]">129°</span>
-            </span>
+            </ul>
           </div>
         </div>
       </div>

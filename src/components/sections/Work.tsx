@@ -55,8 +55,8 @@ export function Work() {
     const el = root.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
           setWorkNear(true);
           io.disconnect();
         }
@@ -107,7 +107,7 @@ export function Work() {
         ScrollTrigger.create({
           trigger: el,
           start: 'top top',
-          end: `+=${cards.length * WORK.scrollPerProject * 60}%`,
+          end: `+=${cards.length * WORK.scrollPerProject * 80}%`,
           pin: pinEl,
           pinSpacing: true,
           onUpdate: (self) => {

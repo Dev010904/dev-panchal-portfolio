@@ -105,7 +105,7 @@ been solving a problem that does not exist are in
 **No model files.** The mark, the interior structures, the particle fields and
 the environment lighting are all generated in code: no model file, no HDRI. What
 is loaded is the work itself: project screenshots, a 12-second loop cut from the
-BORÉAL film, and one exercise of PhysioSathi as 24 pictures on one sheet. Each
+BORÉAL film, and six exercises of PhysioSathi, 25 pictures each. Each
 loads only when its chapter comes near.
 
 **Two projects have a chapter of their own.** `feature: true` in

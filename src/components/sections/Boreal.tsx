@@ -96,8 +96,8 @@ export function Boreal() {
     const el = root.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
         setClose(true);
       },
@@ -186,7 +186,7 @@ export function Boreal() {
         }
         // Viewports scrolled since the frame took hold.
         const d = -trackEl.getBoundingClientRect().top / window.innerHeight;
-        draw(smooth(d / 0.85), smooth((d - 0.62) / 0.36));
+        draw(smooth(d / 0.7), smooth((d - 0.5) / 0.32));
       };
 
       ScrollTrigger.create({
