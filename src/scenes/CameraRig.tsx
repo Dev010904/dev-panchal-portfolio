@@ -62,10 +62,7 @@ export function CameraRig() {
 
   // Narrow viewports need the camera further back or the mark crops. Solved
   // from aspect rather than a breakpoint so it is continuous, not stepped.
-  const distanceScale = useMemo(() => {
-    const aspect = size.width / size.height;
-    return aspect < 1 ? THREE.MathUtils.lerp(1.65, 1.0, THREE.MathUtils.clamp(aspect, 0.4, 1)) : 1;
-  }, [size]);
+  const distanceScale = useMemo(() => portraitPull(size.width / size.height), [size]);
 
   // 0 on a landscape screen, 1 at a phone's 0.4 aspect: how much of the work
   // pose's portrait shift applies. Continuous for the same reason as above.
@@ -250,4 +247,12 @@ function shortAngle(from: number, to: number): number {
   if (d > 180) d -= 360;
   if (d < -180) d += 360;
   return d;
+}
+
+/**
+ * How much further back the camera stands on a portrait screen. Exported so that
+ * whatever is sized to the frame (the Lab's name) uses the same number.
+ */
+export function portraitPull(aspect: number): number {
+  return aspect < 1 ? THREE.MathUtils.lerp(1.65, 1.0, THREE.MathUtils.clamp(aspect, 0.4, 1)) : 1;
 }

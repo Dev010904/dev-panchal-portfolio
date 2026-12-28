@@ -26,11 +26,15 @@ precision highp float;
 #define SHOCKS 6
 
 attribute vec3 aHome;
+attribute vec4 aFrom;          // xyz = where the point stood before this name, w = its lead
 attribute vec3 aCloud;
 attribute float aSeed;
 
 uniform float uTime;
 uniform float uFormation;     // 0 = dispersed cloud, 1 = resolved text
+uniform float uMorph;         // 0 = the last name, 1 = this one
+uniform float uMorphLead;     // how much of the morph the stagger takes
+uniform float uMorphLift;     // how far out of the page a point swings on the way
 uniform vec3  uSamples[SAMPLES];   // xy = position, z = birth time
 uniform float uScatterRadius;
 uniform float uScatterStrength;
@@ -64,9 +68,22 @@ void main() {
   float lead = seedv.x * 0.42;
   float f = clamp((uFormation - lead) / max(1.0 - lead, 0.001), 0.0, 1.0);
   f = f * f * (3.0 - 2.0 * f);
-  vec3 pos = mix(aCloud, aHome, f);
 
-  float energy = 0.0;
+  // The name itself can change: each point leaves its place in the last name
+  // for its place in this one, on its own lead, swinging out of the page on the
+  // way. LabField.tsx works the same sum out on the CPU when a new letter
+  // arrives mid-flight, so the two must be changed together.
+  float ml = aFrom.w * uMorphLead;
+  float m = clamp((uMorph - ml) / (1.0 - uMorphLead), 0.0, 1.0);
+  m = m * m * (3.0 - 2.0 * m);
+  float swing = sin(m * 3.14159265);
+  vec3 home = mix(aFrom.xyz, aHome, m);
+  home.z += swing * (aFrom.w - 0.5) * uMorphLift;
+
+  vec3 pos = mix(aCloud, home, f);
+
+  // A point on the move is lit, a point at rest is not.
+  float energy = swing * 0.34;
 
   if (uFrozen < 0.5) {
     // ── Ambient breath ────────────────────────────────────────────────────

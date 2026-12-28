@@ -49,7 +49,10 @@ export function About() {
           scrollTrigger: {
             trigger: root.current,
             start: 'top 78%',
-            end: 'bottom 62%',
+            // Read, and finished, by the time the section has arrived. Tied to
+            // its bottom edge, the last line was still grey when the page
+            // stopped on it.
+            end: 'top 14%',
             scrub: 1,
           },
         },

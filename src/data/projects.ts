@@ -54,9 +54,56 @@ export interface Project {
   stack?: string[];
   /** Internal case-study route. Adds a second CTA when present. */
   caseStudyUrl?: string;
+  /**
+   * Shown in a section of its own ahead of the arc (sections/Boreal,
+   * sections/PhysioSathi) and not as a card on it.
+   */
+  feature?: boolean;
 }
 
 export const projects: Project[] = [
+  {
+    id: 'boreal',
+    title: 'BORÉAL',
+    summary:
+      'A hypercar that does not exist, and a 94-second night film with sound to drive it through. When the film ends the car is yours: turn it, open the doors, repaint it, all in the browser.',
+    context: 'Personal project · car, film and engine',
+    tags: ['THREE.JS', 'WEBGL', 'FILM'],
+    // The code is private, so there is no second link.
+    links: [{ label: 'WATCH THE FILM', href: 'https://boreal-hypercar.vercel.app' }],
+    image: '/work/boreal/tail.webp',
+    imageWidth: 1600,
+    imageHeight: 900,
+    status: 'live',
+    role: 'Design & build',
+    year: 2026,
+    stack: [
+      'Own WebGL engine and shaders',
+      'Three.js',
+      'React',
+      'Next.js',
+      'Car shaped in Python, no downloaded model',
+    ],
+    feature: true,
+  },
+  {
+    id: 'physiosathi',
+    title: 'PhysioSathi',
+    summary:
+      'Gentle exercises at home, for everyone. Answer four easy questions and the app makes a plan, shows every exercise and counts with you.',
+    context: 'Personal project · Android app',
+    tags: ['APP', 'FLUTTER', 'ON-DEVICE'],
+    // Not released: no store and no download until the exercises are checked.
+    links: [{ label: 'VISIT THE WEBSITE', href: 'https://physiosathi.vercel.app' }],
+    image: '/work/physiosathi/en-1.webp',
+    imageWidth: 540,
+    imageHeight: 1140,
+    status: 'in-progress',
+    role: 'Design & build',
+    year: 2026,
+    stack: ['Flutter', 'On-device pose detection', 'SQLite', 'Supabase'],
+    feature: true,
+  },
   {
     id: 'kaam-karo',
     title: 'KAAM KARO',
@@ -92,7 +139,7 @@ export const projects: Project[] = [
     id: 'apl-profitability',
     title: 'APL Logistics',
     summary:
-      'Profitability analysis of 180,519 order lines: 18.7% of them lose $3.71M, and discounting is not the reason. Tested cleaning pipeline, research paper and a live dashboard.',
+      'Profitability analysis of 172,765 completed order lines: 18.7% of them lose $3.71M, and discounting is not the reason. Tested cleaning pipeline, research paper and a live dashboard.',
     context: 'Data analysis · supply-chain margin intelligence',
     tags: ['DATA', 'PYTHON', 'DASHBOARD'],
     links: [
@@ -115,7 +162,7 @@ export const projects: Project[] = [
     id: 'pe-daily-report',
     title: 'PE Daily Report',
     summary:
-      'Stock and ledger software an industrial-gas distributor runs on every day: offline-first on Android at the godown, the same app on the office PC.',
+      'The stock, filling, supply and ledger software an industrial-gas distributor runs on every day: offline-first on Android at the godown, the same app on the office PC, kept current by its own updates.',
     context: 'Client software · Panchal Enterprise',
     tags: ['SOFTWARE', 'FLUTTER', 'CLIENT'],
     // Private: the client's own records behind a login. The screenshot is the
@@ -128,6 +175,29 @@ export const projects: Project[] = [
     role: 'Design & build',
     year: 2026,
     stack: ['Flutter', 'Dart', 'Supabase', 'SQLite', 'Cloudflare Workers'],
+  },
+  {
+    id: 'smart-factory',
+    title: 'Smart Factory',
+    summary:
+      'Diagnosis of 100,000 records from 50 machines, ending in a warning: the label to predict is a three-line rule over two of its own inputs, so a model trained on it would only learn the rule back.',
+    context: 'Data analysis · manufacturing telemetry',
+    tags: ['DATA', 'PYTHON', 'DASHBOARD'],
+    links: [
+      { label: 'LIVE DASHBOARD', href: 'https://thales-smart-factory-diagnostics.streamlit.app' },
+      { label: 'GITHUB', href: 'https://github.com/Dev010904/thales-smart-factory-diagnostics' },
+      {
+        label: 'RESEARCH PAPER',
+        href: 'https://github.com/Dev010904/thales-smart-factory-diagnostics/blob/main/reports/research_paper.pdf',
+      },
+    ],
+    image: '/work/smart-factory.webp',
+    imageWidth: 1280,
+    imageHeight: 800,
+    status: 'live',
+    role: 'Solo analysis',
+    year: 2026,
+    stack: ['Python', 'pandas', 'Plotly', 'Streamlit', 'pytest'],
   },
   {
     id: 'panchal-gases',
@@ -163,7 +233,7 @@ export const projects: Project[] = [
     id: 'portfolio',
     title: 'This site',
     summary:
-      'Procedural 3D monogram, hand-written GLSL, one animation loop, persistent canvas. No model files.',
+      'The site you are on. A 3D monogram made in code, hand-written shaders, and one scene that stays alive from page to page.',
     context: 'Portfolio',
     tags: ['THREE.JS', 'WEBGL', 'GSAP'],
     links: [{ label: 'SOURCE', href: 'https://github.com/Dev010904/dev-panchal-portfolio' }],
@@ -176,6 +246,15 @@ export const projects: Project[] = [
     stack: ['Next.js', 'Three.js', 'GSAP', 'GLSL'],
   },
 ];
+
+/** The projects on the arc: everything without a section of its own. */
+export const cards = projects.filter((p) => !p.feature);
+
+export function projectById(id: string): Project {
+  const p = projects.find((x) => x.id === id);
+  if (!p) throw new Error(`No project "${id}" in data/projects.ts`);
+  return p;
+}
 
 /** The link a click on the card opens, if the project has a public one. */
 export const primaryLink = (p: Project): ProjectLink | undefined => p.links[0];

@@ -4,8 +4,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
-import { BLAST, LAB, LAB_ORIGIN_Y, MOBILE } from '@/config/animation';
+import { BLAST, CAMERA, LAB, LAB_ORIGIN_Y, MOBILE, SHOTS } from '@/config/animation';
 import { blastHandle } from '@/scenes/handles';
+import { portraitPull } from '@/scenes/CameraRig';
 import { travelPresence } from '@/scenes/travel';
 import { GLSL3, glsl } from '@/lib/glsl';
 import { textToPoints } from '@/lib/textPoints';
@@ -51,6 +52,31 @@ export function LabField({
   const points = useRef<THREE.Points>(null!);
   const { camera } = useThree();
 
+  /**
+   * The name is set to the frame it will be seen in. Worked out from the Lab's
+   * own pose and not from the camera's current one, because this is needed
+   * before the camera has got there.
+   */
+  const aspect = useThree((s) => s.size.width / s.size.height);
+  // The points are sized in pixels, so a taller screen spread the same field
+  // over more of them and the name went dim on a desktop monitor.
+  const tall = useThree((s) => THREE.MathUtils.clamp(s.size.height / 720, 1, 1.7));
+  const fov = useThree((s) => (s.camera as THREE.PerspectiveCamera).fov);
+  const fit = useMemo(() => {
+    const tall =
+      2 * Math.tan((CAMERA.fov * Math.PI) / 360) * SHOTS.lab.orbit[0] * portraitPull(aspect);
+    const wide = Math.min(tall * aspect * LAB.frame.width, LAB.frame.max);
+    // Rounded, so a phone hiding its address bar does not re-spell the field.
+    return {
+      scale: Math.round(wide * 10) / 10,
+      lift: Math.round(tall * LAB.frame.above * 10) / 10,
+      wrap: aspect < 0.8,
+    };
+  }, [aspect]);
+  const { scale, lift: above, wrap } = fit;
+  const latest = useRef(fit);
+  latest.current = fit;
+
   const isMobile = quality === 'low';
   const count = isMobile
     ? Math.floor(LAB.count.desktop * MOBILE.particleScale)
@@ -60,10 +86,11 @@ export function LabField({
 
   // ── Geometry ──────────────────────────────────────────────────────────────
   const geometry = useMemo(() => {
-    const home = textToPoints(LAB.text, count, { width: 1100, height: 260, scale: 4.2 });
+    const home = textToPoints(sceneState().labText, count, latest.current);
 
     const cloud = new Float32Array(count * 3);
     const seeds = new Float32Array(count);
+    const from = new Float32Array(count * 4);
     for (let i = 0; i < count; i++) {
       // Start as a slab rather than a sphere: the resolve then reads as the
       // field *condensing* out of the room it is already in, not as a ball
@@ -72,11 +99,19 @@ export function LabField({
       cloud[i * 3 + 1] = (Math.random() - 0.5) * 5.5;
       cloud[i * 3 + 2] = (Math.random() - 0.5) * 3.4;
       seeds[i] = Math.random() * 1000;
+      from[i * 4 + 0] = home[i * 3 + 0];
+      from[i * 4 + 1] = home[i * 3 + 1];
+      from[i * 4 + 2] = home[i * 3 + 2];
+      from[i * 4 + 3] = Math.random();
     }
 
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(home, 3));
-    g.setAttribute('aHome', new THREE.BufferAttribute(home, 3));
+    // One attribute under two names: `position` is only there to give the
+    // renderer a vertex count, so it must not cost a second upload.
+    const homeAttr = new THREE.BufferAttribute(home, 3);
+    g.setAttribute('position', homeAttr);
+    g.setAttribute('aHome', homeAttr);
+    g.setAttribute('aFrom', new THREE.BufferAttribute(from, 4));
     g.setAttribute('aCloud', new THREE.BufferAttribute(cloud, 3));
     g.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9);
@@ -87,6 +122,9 @@ export function LabField({
     () => ({
       uTime: { value: 0 },
       uFormation: { value: 0 },
+      uMorph: { value: 1 },
+      uMorphLead: { value: LAB.morph.lead },
+      uMorphLift: { value: LAB.morph.lift },
       uSamples: { value: Array.from({ length: SAMPLES }, () => new THREE.Vector3(0, 0, -1)) },
       uScatterRadius: { value: LAB.scatter.radius },
       uScatterStrength: { value: LAB.scatter.strength },
@@ -103,14 +141,15 @@ export function LabField({
       uHeldFor: { value: 0 },
       uShake: { value: 0 },
       uShakeStrength: { value: BLAST.shake.lab },
-      uPointSize: { value: isMobile ? LAB.pointSize.mobile : LAB.pointSize.desktop },
+      uPointSize: { value: LAB.pointSize.desktop as number },
       uPixelRatio: { value: 1 },
       uFrozen: { value: 0 },
-      uColor: { value: new THREE.Color('#8a8a85') },
+      uColor: { value: new THREE.Color('#d4d4ce') },
       uAccent: { value: new THREE.Color('#ff5a1f') },
       uOpacity: { value: 0 },
+      uFog: { value: new THREE.Vector2(...LAB.fog) },
     }),
-    [isMobile],
+    [],
   );
 
   const material = useMemo(
@@ -128,6 +167,13 @@ export function LabField({
   );
 
   useEffect(() => {
+    const pull = portraitPull(aspect);
+    uniforms.uFog.value.set(LAB.fog[0] * pull, LAB.fog[1] * pull);
+    // Held to the same size on screen, for the same reason.
+    uniforms.uPointSize.value = (isMobile ? LAB.pointSize.mobile : LAB.pointSize.desktop) * pull * tall;
+  }, [uniforms, aspect, tall, isMobile]);
+
+  useEffect(() => {
     uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, isMobile ? 1.75 : 2);
   }, [uniforms, isMobile]);
 
@@ -138,6 +184,46 @@ export function LabField({
     },
     [geometry, material],
   );
+
+  // ── The name ──────────────────────────────────────────────────────────────
+  /**
+   * A new name: every point leaves from wherever it is standing NOW. Visitors
+   * type faster than a morph runs, so most of these arrive while the last one
+   * is still in the air, and restarting from the old letters would snap the
+   * whole field back once per keystroke. The sum below is the vertex shader's
+   * own; change them together.
+   */
+  const text = useScene((s) => s.labText);
+  const key = `${text}|${scale}|${above}|${wrap}`;
+  const spelled = useRef(key);
+  useEffect(() => {
+    if (gpuActive || spelled.current === key) return;
+    const id = window.setTimeout(() => {
+      spelled.current = key;
+      const homeAttr = geometry.getAttribute('aHome') as THREE.BufferAttribute;
+      const fromAttr = geometry.getAttribute('aFrom') as THREE.BufferAttribute;
+      const home = homeAttr.array as Float32Array;
+      const from = fromAttr.array as Float32Array;
+      const { lead, lift } = LAB.morph;
+      const t = uniforms.uMorph.value;
+
+      for (let i = 0; i < count; i++) {
+        const w = from[i * 4 + 3];
+        let m = Math.min(Math.max((t - w * lead) / (1 - lead), 0), 1);
+        m = m * m * (3 - 2 * m);
+        for (let a = 0; a < 3; a++) {
+          const f = from[i * 4 + a];
+          from[i * 4 + a] = f + (home[i * 3 + a] - f) * m;
+        }
+        from[i * 4 + 2] += Math.sin(m * Math.PI) * (w - 0.5) * lift;
+      }
+      home.set(textToPoints(text, count, { scale, lift: above, wrap }));
+      fromAttr.needsUpdate = true;
+      homeAttr.needsUpdate = true;
+      uniforms.uMorph.value = 0;
+    }, LAB.morph.settle * 1000);
+    return () => window.clearTimeout(id);
+  }, [key, text, scale, above, wrap, geometry, uniforms, count, gpuActive]);
 
   // ── Interaction state ─────────────────────────────────────────────────────
   const shockSlot = useRef(0);
@@ -228,6 +314,12 @@ export function LabField({
 
     uniforms.uOpacity.value = opacity.current;
     uniforms.uFormation.value = s.reducedMotion ? goal : formation.current;
+
+    // Out of sight, or with motion turned off, a new name is simply there.
+    uniforms.uMorph.value =
+      s.reducedMotion || opacity.current < 0.005
+        ? 1
+        : Math.min(uniforms.uMorph.value + dt / LAB.morph.duration, 1);
 
     if (points.current) points.current.visible = opacity.current > 0.005;
     if (opacity.current < 0.005 || s.reducedMotion) return;

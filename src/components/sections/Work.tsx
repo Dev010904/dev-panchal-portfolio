@@ -3,11 +3,12 @@
 import { useEffect, useRef } from 'react';
 
 import { SCROLL, WORK } from '@/config/animation';
-import { primaryLink, projects } from '@/data/projects';
+import { cards, primaryLink, projects } from '@/data/projects';
 import { gsap, ScrollTrigger, useGsap } from '@/lib/gsap';
 import { ArrowLink } from '@/components/ui/ArrowLink';
 import { CornerMarks, RAIL_TOP, SectionTag, useRailFade } from '@/components/ui/primitives';
 import { useCameraTravel } from '@/components/useCameraTravel';
+import { stateLine, useLive } from '@/lib/live';
 import { useTicker } from '@/lib/useTicker';
 import { workHandle } from '@/scenes/handles';
 import { useScene } from '@/store/scene';
@@ -40,7 +41,10 @@ export function Work() {
   const reducedMotion = useScene((s) => s.reducedMotion);
 
   const index = useScene((s) => s.workIndex);
-  const project = projects[Math.min(index, projects.length - 1)];
+  const project = cards[Math.min(index, cards.length - 1)];
+  // What the project's own server answered a moment ago; see lib/live.
+  const near = useScene((s) => s.workNear);
+  const check = useLive(near)?.checks.find((c) => c.id === project.id);
 
   // The camera comes down from the mark to the work as this section rises
   // into view, and arrives exactly as the pin takes hold — see TRAVEL.
@@ -63,6 +67,18 @@ export function Work() {
     return () => io.disconnect();
   }, [setWorkNear]);
 
+  // Or sooner, while the visitor is still reading the hero: building this
+  // section costs a few frames, and there they are frames in which nothing is
+  // moving under the hand. Not on a connection that asked to be spared.
+  const entered = useScene((s) => s.entered);
+  useEffect(() => {
+    if (!entered) return;
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (net?.saveData) return;
+    const id = window.setTimeout(() => setWorkNear(true), 2400);
+    return () => window.clearTimeout(id);
+  }, [entered, setWorkNear]);
+
   useGsap(
     () => {
       const el = root.current;
@@ -75,25 +91,38 @@ export function Work() {
         if (s.activeSection !== 'WORK') s.setSection('WORK');
       };
 
-      // Reduced motion: no pin, no scrub. The arc still exists and still reads
-      // as an arc — it simply parks at the first project and the reader gets
-      // the whole list from the sr-only anchors and the copy below.
-      //
-      // Parked at `sweep.span` and not at 0, because 0 is now the far end of
-      // the entry sweep — the point at which the ribbon is deliberately outside
-      // the frustum. `span` is exactly where that sweep finishes and the first
-      // card is in its reading position, so this is the same frame the animated
-      // path settles on without borrowing a number to say so.
+      // Reduced motion: the same pin, but the arc is cut from one project to
+      // the next and never moves between them. It used to park at the first and
+      // stay there, which left seven of the eight to people using a screen
+      // reader: anyone with animation switched off in Windows saw one project.
       if (reducedMotion) {
-        workHandle.progress = WORK.arc.sweep.span;
+        const rest = (i: number) => {
+          const { span } = WORK.arc.sweep;
+          const { overscan } = WORK.arc;
+          const along = (i + overscan) / (cards.length - 1 + overscan * 2);
+          return span + along * (1 - span * 2);
+        };
+        workHandle.progress = rest(0);
         ScrollTrigger.create({ trigger: el, start: 'top 60%', onEnter: enter, onEnterBack: enter });
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top top',
+          end: `+=${cards.length * WORK.scrollPerProject * 60}%`,
+          pin: pinEl,
+          pinSpacing: true,
+          onUpdate: (self) => {
+            const i = Math.min(cards.length - 1, Math.floor(self.progress * cards.length));
+            workHandle.progress = rest(i);
+          },
+          onEnterBack: enter,
+        });
         return;
       }
 
       const st = ScrollTrigger.create({
         trigger: el,
         start: 'top top',
-        end: `+=${projects.length * WORK.scrollPerProject * 100}%`,
+        end: `+=${cards.length * WORK.scrollPerProject * 100}%`,
         pin: pinEl,
         pinSpacing: true,
         scrub: SCROLL.scrub,
@@ -111,7 +140,7 @@ export function Work() {
          * section was still filling the screen.
          */
         onLeaveBack: () => {
-          useScene.getState().setSection('THE MARK');
+          useScene.getState().setSection('PHYSIOSATHI');
         },
       });
 
@@ -162,7 +191,7 @@ export function Work() {
   );
 
   return (
-    <section ref={root} id="work" aria-label="Selected work">
+    <section ref={root} id="projects" aria-label="More work">
       <div ref={pin} className="relative h-[100svh] w-full overflow-hidden">
         <CornerMarks />
 
@@ -176,7 +205,8 @@ export function Work() {
           <div className="col-span-12 flex flex-wrap items-baseline justify-between gap-4">
             <SectionTag name="WORK" />
             <span className="t-mono text-[var(--color-fg-dim)]">
-              {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+              {String(projects.length - cards.length + index + 1).padStart(2, '0')} /{' '}
+              {String(projects.length).padStart(2, '0')}
             </span>
           </div>
           <div className="col-span-12 mt-4 h-px bg-[var(--color-rule)]" />
@@ -192,7 +222,7 @@ export function Work() {
         >
           <div className="pointer-events-auto col-span-12 flex flex-col gap-4 md:col-span-6 lg:col-span-5">
             {project.context && (
-              <span data-meta className="t-label block">
+              <span data-meta className="t-label block leading-[1.6]">
                 {project.context}
               </span>
             )}
@@ -207,7 +237,7 @@ export function Work() {
 
             <div data-meta className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
               <span className="t-mono text-[var(--color-accent)]">
-                {project.status.replace('-', ' ').toUpperCase()}
+                {check ? stateLine(check) : project.status.replace('-', ' ').toUpperCase()}
               </span>
               {project.role && (
                 <span className="t-mono text-[var(--color-fg-dim)]">{project.role}</span>
@@ -219,7 +249,7 @@ export function Work() {
 
             {project.stack && (
               <span data-meta className="t-label block max-w-[46ch] leading-[1.7]">
-                {project.stack.join(' · ')}
+                {project.stack.join('\u00a0· ')}
               </span>
             )}
 
@@ -237,14 +267,16 @@ export function Work() {
                   />
                 ))
               ) : (
-                <span className="t-label">PRIVATE · THE CLIENT&apos;S OWN DATA, BEHIND A LOGIN</span>
+                <span className="t-label leading-[1.6]">PRIVATE · THE CLIENT&apos;S OWN DATA, BEHIND A LOGIN</span>
               )}
             </div>
           </div>
 
           <div className="col-span-12 mt-6 flex items-end justify-between md:col-span-4 md:col-start-9 md:mt-0">
             <span className="t-label">SCROLL TO ROTATE</span>
-            <span className="t-mono text-[var(--color-fg-dim)]">
+            {/* The stack line above says the same on a phone, where there is
+                no room to say it twice. */}
+            <span className="t-mono hidden text-[var(--color-fg-dim)] md:inline">
               {project.tags.join(' · ')}
             </span>
           </div>
@@ -259,7 +291,7 @@ export function Work() {
           rather than `display: none` so focus can actually land on them.
         */}
         <ul className="sr-only">
-          {projects.map((p) => {
+          {cards.map((p) => {
             const link = primaryLink(p);
             return (
               <li key={p.id}>

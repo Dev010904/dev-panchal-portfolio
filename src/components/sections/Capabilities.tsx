@@ -10,12 +10,14 @@ import { projects } from '@/data/projects';
 import { STACK } from '@/data/stack';
 import { gsap, ScrollTrigger, useGsap } from '@/lib/gsap';
 import { decode } from '@/lib/decode';
+import { reportSurface } from '@/lib/surface';
 import { useTicker } from '@/lib/useTicker';
 import { scrollToSection } from '@/components/Chrome';
 import { useCameraTravel } from '@/components/useCameraTravel';
 import { useSectionShot } from '@/components/useSectionShot';
 import { ArrowLink } from '@/components/ui/ArrowLink';
 import { Figure } from '@/components/ui/Figures';
+import { LiveBoard } from '@/components/ui/LiveBoard';
 import { SectionTag } from '@/components/ui/primitives';
 import { useScene } from '@/store/scene';
 
@@ -77,6 +79,21 @@ export function Capabilities() {
       const plots = el.querySelectorAll<SVGElement>('.plot');
       const labels = el.querySelectorAll<SVGElement>('.fig-label');
 
+      // Is the sheet near the frame at all? The ticker below reads layout, so
+      // it only runs while the answer could be yes. Before the reduced-motion
+      // return, because the top bar has to change ink there as well.
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top bottom',
+        end: 'bottom top',
+        // Refreshed after the intro's pin below, which adds to this end.
+        refreshPriority: -1,
+        onToggle: (self) => {
+          near.current = self.isActive;
+          if (!self.isActive) reportSurface('capabilities', null);
+        },
+      });
+
       if (reducedMotion) {
         setExposure(1);
         gsap.set(plots, { strokeDashoffset: 0 });
@@ -97,18 +114,6 @@ export function Capabilities() {
         onUpdate: (self) => setExposure(self.progress),
         onLeave: () => setExposure(1),
         onLeaveBack: () => setExposure(0),
-      });
-
-      // Is the sheet near the frame at all? The ticker below reads layout, so
-      // it only runs while the answer could be yes.
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top bottom',
-        end: 'bottom top',
-        onToggle: (self) => {
-          near.current = self.isActive;
-          if (!self.isActive) setSurface(false, false);
-        },
       });
 
       // The pen: construction lines, then the object, then the callouts.
@@ -199,7 +204,7 @@ export function Capabilities() {
         });
       });
 
-      return () => setSurface(false, false);
+      return () => reportSurface('capabilities', null);
     },
     [reducedMotion],
     root,
@@ -216,20 +221,13 @@ export function Capabilities() {
     const sec = root.current;
     const head = intro.current;
     if (!sec || !head) return;
-    const vh = window.innerHeight;
     const ir = head.getBoundingClientRect();
     const sr = sec.getBoundingClientRect();
     const p = exposure.current;
-    const exposedTop = ir.top;
-    const exposedBottom = ir.top + p * ir.height;
-    const onPaper = (y: number) =>
-      (y >= exposedTop && y <= exposedBottom) || (y >= ir.bottom && y <= sr.bottom);
-    const bar = 36;
-    const covers =
-      (exposedTop <= 0 && exposedBottom >= vh) ||
-      (ir.bottom <= 0 && sr.bottom >= vh) ||
-      (p >= 0.999 && exposedTop <= 0 && sr.bottom >= vh);
-    setSurface(onPaper(bar), covers);
+    reportSurface('capabilities', [
+      { top: ir.top, bottom: ir.top + p * ir.height, paper: PAPER },
+      { top: ir.bottom, bottom: sr.bottom, paper: PAPER },
+    ]);
   });
 
   const live = projects.filter((p) => p.status === 'live').length;
@@ -258,6 +256,8 @@ export function Capabilities() {
       <div className="sheet-paper relative">
         <div className="sheet-grid absolute inset-0" />
         <div className="grid12 relative gap-y-[clamp(5rem,14vh,9rem)] pb-[clamp(5rem,14vh,9rem)] pt-[clamp(2rem,6vh,4rem)]">
+          <LiveBoard />
+
           {capabilities.map((c, i) => (
             <article
               key={c.id}
@@ -298,9 +298,11 @@ export function Capabilities() {
               className="col-span-12 grid grid-cols-12 gap-x-[clamp(0.75rem,1.6vw,1.75rem)] gap-y-10 border-t border-[var(--color-rule)] pt-[clamp(1.5rem,4vh,2.5rem)]"
             >
               <div className="col-span-12 flex flex-col items-start gap-5 md:col-span-5">
-                <span data-cap-fade className="t-label flex items-center gap-4">
-                  <span data-fig-no>SCHEDULE {String.fromCharCode(65 + i)}</span>
-                  <span className="h-px w-8 bg-[var(--color-rule)]" />
+                <span data-cap-fade className="t-label flex items-center gap-4 leading-[1.5]">
+                  <span data-fig-no className="whitespace-nowrap">
+                    SCHEDULE {String.fromCharCode(65 + i)}
+                  </span>
+                  <span className="h-px w-8 shrink-0 bg-[var(--color-rule)] max-sm:w-4" />
                   <span>EXPERIENCE · {r.period}</span>
                 </span>
                 <h3 data-cap-fade className="text-[clamp(2.2rem,4.4vw,4.2rem)] font-[600] leading-[0.98] tracking-[-0.035em]">
@@ -443,7 +445,9 @@ function Fact({ n, label, href }: { n: number; label: string; href: string }) {
       >
         {n}
       </span>
-      <span className="t-label">{label}</span>
+      <span className="t-label leading-[1.4] max-sm:text-[0.625rem] max-sm:tracking-[0.06em]">
+        {label}
+      </span>
     </a>
   );
 }
@@ -481,18 +485,5 @@ function TitleBlock() {
   );
 }
 
-/* ── Surface state, shared with the chrome and the scene ──────────────────── */
-
-let lastLight = false;
-let lastCovers = false;
-
-function setSurface(light: boolean, covers: boolean) {
-  if (light !== lastLight) {
-    lastLight = light;
-    document.documentElement.classList.toggle('on-light', light);
-  }
-  if (covers !== lastCovers) {
-    lastCovers = covers;
-    useScene.getState().setCovered(covers);
-  }
-}
+/** The sheet's colour, for the strip behind the top bar. See .sheet-paper. */
+const PAPER = '#efeee9';

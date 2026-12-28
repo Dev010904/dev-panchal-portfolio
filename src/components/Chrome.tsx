@@ -98,6 +98,7 @@ function Nav() {
 
   return (
     <>
+      <div className="nav-paper" aria-hidden="true" />
       <header
         ref={root}
         // Padding and min-height both come from the shared --nav-* tokens, so the
@@ -547,7 +548,9 @@ function ScrollProgress() {
 const SECTION_SHOT: Record<string, keyof typeof SHOTS> = {
   index: 'hero',
   mark: 'hero',
-  work: 'work',
+  // The first project lies over the room at the mark's own depth.
+  work: 'hero',
+  projects: 'work',
   capabilities: 'credits',
   lab: 'lab',
   constellation: 'constellation',

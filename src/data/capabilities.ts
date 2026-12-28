@@ -24,14 +24,14 @@ export const capabilities: Capability[] = [
   {
     id: 'websites',
     title: 'Web apps',
-    body: 'Websites, and the software a business runs on: inquiries to invoices, stock ledgers, attendance. Next.js and PostgreSQL, with the security enforced in the database rather than only on the screen.',
-    tools: ['NEXT.JS', 'REACT', 'TYPESCRIPT', 'SUPABASE', 'POSTGRESQL'],
+    body: 'Websites, Android apps and the software a business runs on: inquiries to invoices, stock ledgers, attendance. Next.js and PostgreSQL, with the security enforced in the database rather than only on the screen.',
+    tools: ['NEXT.JS', 'REACT', 'TYPESCRIPT', 'FLUTTER', 'SUPABASE', 'POSTGRESQL'],
     caption: 'LAYOUT · 12-COLUMN GRID',
   },
   {
     id: 'data',
     title: 'Data analysis',
-    body: 'Cleaning, testing and questioning a dataset until it gives a straight answer, then a dashboard someone can act on. The drawing is real: 172,765 order lines, and the 18.7% of them that lose money.',
+    body: 'Cleaning, testing and questioning a dataset until it gives a straight answer, then a dashboard someone can act on. The drawing is real: 172,765 completed order lines, and the 18.7% of them that lose money.',
     tools: ['PYTHON', 'PANDAS', 'SQL', 'POWER BI', 'STREAMLIT'],
     caption: 'DISTRIBUTION · MARGIN PER ORDER LINE',
   },
@@ -45,7 +45,7 @@ export const capabilities: Capability[] = [
   {
     id: 'realtime',
     title: 'Real-time 3D',
-    body: 'Interactive WebGL scenes with three.js and React Three Fiber, moved by GSAP timelines that run backwards as cleanly as forwards. Like the one this page is standing on.',
+    body: 'Interactive WebGL scenes with three.js and React Three Fiber, moved by GSAP timelines that run backwards as cleanly as forwards. Like the scene this page is standing on, and the car in BORÉAL.',
     tools: ['THREE.JS', 'R3F', 'GLSL', 'GSAP'],
     caption: 'SCENE · ISOMETRIC',
   },

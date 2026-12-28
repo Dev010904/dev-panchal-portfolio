@@ -118,6 +118,9 @@ be tabbed to.
   beats "a bold digital experience".
 - `status: 'live'` means you can click it right now. If it is not up, say
   `'in-progress'` or leave it out.
+- `feature: true` takes a project out of the arc of cards. Only set it when the
+  project has its own chapter in `components/sections/`, like BORÉAL and
+  PhysioSathi; without one it would not show on the home page at all.
 
 ---
 

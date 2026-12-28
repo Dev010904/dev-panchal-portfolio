@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-import { BLAST, LAB, LAB_GPU as G, LAB_ORIGIN_Y } from '@/config/animation';
+import { BLAST, LAB_GPU as G, LAB_ORIGIN_Y } from '@/config/animation';
 import { GLSL3, glsl } from '@/lib/glsl';
 import {
   FullScreenPass,
@@ -68,7 +68,7 @@ export function LabFieldGPU({ enabled }: { enabled: boolean }) {
     // Home positions: the letterforms. Sampled once, on the CPU, and then
     // uploaded as a texture the simulation reads every step — never re-read
     // by JavaScript again.
-    const home = textToPoints(LAB.text, count, { width: 1100, height: 260, scale: 4.2 });
+    const home = textToPoints(sceneState().labText, count);
 
     const homeData = new Float32Array(size * size * 4);
     const posData = new Float32Array(size * size * 4);
@@ -275,6 +275,20 @@ export function LabFieldGPU({ enabled }: { enabled: boolean }) {
   );
 
   const active = useScene((s) => s.activeSection === 'LAB');
+
+  // A new name only moves the springs' anchors. The points find their own way.
+  const text = useScene((s) => s.labText);
+  useEffect(() => {
+    if (!sim) return;
+    const home = textToPoints(text, sim.count);
+    const data = sim.homeTex.image.data as unknown as Float32Array;
+    for (let i = 0; i < sim.count; i++) {
+      data[i * 4] = home[i * 3];
+      data[i * 4 + 1] = home[i * 3 + 1];
+      data[i * 4 + 2] = home[i * 3 + 2];
+    }
+    sim.homeTex.needsUpdate = true;
+  }, [text, sim]);
 
   useFrame((state, delta) => {
     if (!sim) return;

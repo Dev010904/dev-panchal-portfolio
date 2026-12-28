@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 import { TRAVEL, WORK, WORK_ORIGIN_Y } from '@/config/animation';
-import { primaryLink, projects, type Project } from '@/data/projects';
+import { cards, primaryLink, type Project } from '@/data/projects';
 import { GLSL3, glsl } from '@/lib/glsl';
 import { drawHeadline } from '@/lib/headlineTexture';
 import frag from '@/shaders/card.frag';
@@ -49,22 +49,30 @@ export function WorkScene({ quality }: { quality: 'high' | 'low' }) {
   useEffect(() => {
     if (!near) return;
     let cancelled = false;
-    const loader = new THREE.TextureLoader();
     const max = gl.capabilities.getMaxAnisotropy();
 
-    projects.forEach((p) => {
-      loader.load(p.image, (tex) => {
+    // One at a time, each put on the GPU in a frame of its own. They used to
+    // arrive together and be decoded and uploaded in whichever frame drew them
+    // first: a quarter of a second standing still, in the middle of the scroll
+    // through the mark.
+    (async () => {
+      for (const p of cards) {
+        const tex = await loadScreenshot(p.image);
         if (cancelled) {
-          tex.dispose();
+          tex?.dispose();
           return;
         }
+        if (!tex) continue;
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = Math.min(max, 8);
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.generateMipmaps = true;
+        gl.initTexture(tex);
         setLoaded((prev) => ({ ...prev, [p.id]: tex }));
-      });
-    });
+        await nextFrame();
+        await nextFrame();
+      }
+    })();
 
     return () => {
       cancelled = true;
@@ -89,6 +97,33 @@ export function WorkScene({ quality }: { quality: 'high' | 'low' }) {
       <Ribbon quality={quality} textures={loaded} />
     </group>
   );
+}
+
+const nextFrame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+
+/**
+ * A screenshot, decoded off the main thread where the browser can. An <img>
+ * texture is decoded by the upload itself, on the frame that asks for it.
+ */
+async function loadScreenshot(src: string): Promise<THREE.Texture | null> {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const res = await fetch(src);
+      if (res.ok) {
+        const bitmap = await createImageBitmap(await res.blob(), {
+          imageOrientation: 'flipY',
+          premultiplyAlpha: 'none',
+        });
+        const tex = new THREE.Texture(bitmap);
+        tex.flipY = false; // already flipped, above
+        tex.needsUpdate = true;
+        return tex;
+      }
+    } catch {
+      // Fall through to the plain loader.
+    }
+  }
+  return new THREE.TextureLoader().loadAsync(src).catch(() => null);
 }
 
 /* ── The ribbon ───────────────────────────────────────────────────────────── */
@@ -159,7 +194,7 @@ function Ribbon({
   textures: Record<string, THREE.Texture>;
 }) {
   const A = WORK.arc;
-  const count = projects.length;
+  const count = cards.length;
 
   /**
    * Angular step, derived. `step` is a multiple of the card width, so the gap
@@ -190,8 +225,8 @@ function Ribbon({
       const el = e.target instanceof Element ? e.target : null;
       if (el?.closest('a, button, input, textarea, select')) return;
       const i = workHandle.hover;
-      if (i < 0 || i >= projects.length) return;
-      const link = primaryLink(projects[i]);
+      if (i < 0 || i >= cards.length) return;
+      const link = primaryLink(cards[i]);
       if (link) window.open(link.href, '_blank', 'noopener,noreferrer');
     };
     window.addEventListener('click', onClick);
@@ -207,7 +242,7 @@ function Ribbon({
           and four things that happen to be moving. */}
       <Driver from={from} to={to} count={count} meshes={meshes} group={group} />
 
-      {projects.map((p, i) => (
+      {cards.map((p, i) => (
         <Card
           key={p.id}
           project={p}
@@ -341,7 +376,7 @@ function Driver({
     if (hit !== workHandle.hover) {
       workHandle.hover = hit;
       // The cursor promises a click only where there is somewhere to go.
-      useScene.getState().setHovering(hit >= 0 && primaryLink(projects[hit]) !== undefined);
+      useScene.getState().setHovering(hit >= 0 && primaryLink(cards[hit]) !== undefined);
     }
   });
   return null;
@@ -373,6 +408,7 @@ function Card({
     () => ({
       uTex: { value: texture ?? null },
       uFocus: { value: 0 },
+      uPassed: { value: 0 },
       uHover: { value: 0 },
       uReveal: { value: 0 },
       uRadius: { value: A.radius },
@@ -430,7 +466,11 @@ function Card({
     // so the handover between two cards is a crossfade rather than a switch at
     // the midpoint, and steeper than a straight 1/card falloff because the
     // brightest screenshots stay legible long after they should have receded.
-    const d = THREE.MathUtils.clamp(1 - Math.abs(offset) * 1.3, 0, 1);
+    // Steeper again once it has passed. It leaves to the left, straight behind
+    // the copy, which changes to the next project at the midpoint: at an even
+    // falloff a white screenshot was still lit under a white title.
+    const d = THREE.MathUtils.clamp(1 - Math.abs(offset) * (offset < 0 ? 2.3 : 1.3), 0, 1);
+    uniforms.uPassed.value = THREE.MathUtils.smoothstep(-offset, 0.12, 0.5);
     uniforms.uFocus.value = d * d * (3 - 2 * d);
 
     const goalHover = workHandle.hover === index ? 1 : 0;
@@ -503,6 +543,7 @@ function Headline() {
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const scene = useThree((s) => s.scene);
+  const aspect = useThree((s) => s.size.width / s.size.height);
 
   useEffect(() => {
     let cancelled = false;
@@ -536,6 +577,7 @@ function Headline() {
         uDraw: { value: 0 },
         uFill: { value: 0 },
         uValue: { value: linear },
+        uShow: { value: 1 },
         uTime: { value: 0 },
         uEmber: { value: new THREE.Color('#ff5a1f') },
       },
@@ -582,7 +624,7 @@ function Headline() {
 
     // The ribbon's entry and exit, off its damped position.
     const from = -A.overscan;
-    const to = projects.length - 1 + A.overscan;
+    const to = cards.length - 1 + A.overscan;
     const lead = A.sweep.lead;
     const pos = workHandle.position;
     const entry = THREE.MathUtils.clamp((pos - (from - lead)) / lead, 0, 1);
@@ -593,17 +635,27 @@ function Headline() {
     material.uniforms.uDraw.value = draw;
     material.uniforms.uFill.value = s.reducedMotion ? draw : fill;
     material.uniforms.uTime.value += dt;
-    m.visible = draw > 0.002;
+    // It announces the section and then gets out of the way. It used to stay up
+    // behind the copy for every project, large grey letters through small grey
+    // letters, and the copy lost. It is gone by the time there is something to
+    // read, and it is back as the last project leaves.
+    const show = 1 - workHandle.copy;
+    material.uniforms.uShow.value = show;
+    m.visible = draw > 0.002 && show > 0.004;
   });
 
   if (!drawn) return null;
 
   const w = WORK.headline.width;
+  // A portrait frame is centred further right in the work group than a wide one
+  // is, and at the wide position it opened on "LECTED ORK".
+  const portrait = THREE.MathUtils.clamp((1 - aspect) / 0.6, 0, 1);
+  const [x, y, z] = WORK.headline.position;
 
   return (
     <mesh
       ref={mesh}
-      position={WORK.headline.position}
+      position={[x + WORK.headline.portraitX * portrait, y, z]}
       renderOrder={2}
       material={material}
       visible={false}

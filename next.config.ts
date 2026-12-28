@@ -77,11 +77,12 @@ const SECURITY_HEADERS = [
   // keeps interior route paths out of third-party referrer logs.
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   // Nothing here uses a sensor, a camera or a payment API. Denying them
-  // outright means a future dependency cannot quietly start asking.
+  // outright means a future dependency cannot quietly start asking. Autoplay is
+  // open to this site only: the BORÉAL loop is a muted video.
   {
     key: 'Permissions-Policy',
     value:
-      'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=()',
+      'accelerometer=(), autoplay=(self), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=()',
   },
   // Two years, subdomains included. Netlify terminates TLS for this domain, so
   // there is no plaintext path worth preserving.

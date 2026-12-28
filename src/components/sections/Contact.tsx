@@ -148,10 +148,16 @@ export function Contact() {
         <div className="col-span-12 mt-2 h-px bg-[var(--color-rule)]" />
       </div>
 
-      <div className="grid12 my-auto gap-y-12 py-[clamp(2rem,6vh,5rem)]">
+      <div className="grid12 my-auto gap-y-[clamp(1.5rem,5vh,3rem)] py-[clamp(1.25rem,5vh,5rem)]">
         <h2 ref={heading} className="col-span-12">
           <span className="sr-only">Let&apos;s build</span>
-          <span aria-hidden="true" className="t-display line-mask">
+          {/* Height as well as width: on a short laptop screen the headline at
+              full size pushed its own top line under the bar. */}
+          <span
+            aria-hidden="true"
+            className="t-display line-mask"
+            style={{ fontSize: 'clamp(2.75rem, min(10.5vw, 20vh), 11rem)' }}
+          >
             {Array.from("LET'S BUILD").map((ch, i) => (
               <span key={i} data-headline-char className="inline-block will-change-transform">
                 {ch === ' ' ? ' ' : ch}
@@ -193,7 +199,7 @@ export function Contact() {
       <footer ref={footer} className="grid12 gap-y-4">
         <div className="col-span-12 h-px bg-[var(--color-rule)]" />
         <div className="col-span-12 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <span className="t-label">DEV PANCHAL — © 2026</span>
+          <span className="t-label">DEV PANCHAL — © {new Date().getFullYear()}</span>
           {/* The floor no longer gives — the deformable plate was dropped for
               a quiet dashed field — so the label that promised it goes too. */}
           <span className="t-label hidden lg:block">{site.location}</span>

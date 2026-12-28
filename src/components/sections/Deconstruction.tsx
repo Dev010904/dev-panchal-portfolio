@@ -53,7 +53,8 @@ export function Deconstruction() {
       // deliberate — it just does not move.
       if (reducedMotion) {
         markHandles.current.progress.value = 0;
-        gsap.set('[data-anno]', { autoAlpha: 1 });
+        // The part labels stay hidden. The loop that places them does not run
+        // here, so shown they were a heap in the top left corner.
         return;
       }
 
@@ -144,6 +145,13 @@ export function Deconstruction() {
    */
   const wroteAlpha = useRef<number[]>(ANNOTATIONS.map(() => -1));
   const wrotePct = useRef(-1);
+  /**
+   * The standing copy, which leaves as the mark comes apart. It describes the
+   * whole object, and the parts and their labels travel straight through the
+   * corner it sits in; while they do, the labels are the copy.
+   */
+  const copy = useRef<HTMLDivElement>(null);
+  const wroteCopy = useRef(-1);
 
   useEffect(() => {
     const measure = () => {
@@ -175,6 +183,13 @@ export function Deconstruction() {
       if (readout.current && pct !== wrotePct.current) {
         wrotePct.current = pct;
         readout.current.textContent = String(pct).padStart(3, '0');
+      }
+
+      const shown =
+        Math.round(gsap.utils.clamp(0, 1, (K.explode.at + 0.02 - p) / 0.07) * 1000) / 1000;
+      if (copy.current && shown !== wroteCopy.current) {
+        wroteCopy.current = shown;
+        copy.current.style.opacity = String(shown);
       }
 
       // Outside the window every annotation is at alpha 0 and pinned there.
@@ -298,9 +313,9 @@ export function Deconstruction() {
           ))}
         </div>
 
-        {/* Standing copy. Sits low-left so it never collides with the object,
-            which travels through the upper two thirds of the frame. */}
-        <div className="grid12 absolute inset-x-0 bottom-[clamp(2rem,7vh,4.5rem)] z-20">
+        {/* Standing copy. Low-left while the mark is whole, gone while it is in
+            pieces; see `copy` above. */}
+        <div ref={copy} className="grid12 absolute inset-x-0 bottom-[clamp(2rem,7vh,4.5rem)] z-20">
           <div className="col-span-12 md:col-span-5">
             <p className="t-body max-w-[36ch]">
               One stem, two bowls. The full-height bowl makes a D, the half-height
@@ -309,7 +324,7 @@ export function Deconstruction() {
             </p>
           </div>
           <div className="col-span-12 mt-6 flex items-end justify-between md:col-span-5 md:col-start-8 md:mt-0">
-            <span className="t-label">SCROLL TO DISASSEMBLE</span>
+            <span className="t-label">{reducedMotion ? '' : 'SCROLL TO DISASSEMBLE'}</span>
             <span className="t-mono text-[var(--color-fg-dim)]">06 PARTS</span>
           </div>
         </div>

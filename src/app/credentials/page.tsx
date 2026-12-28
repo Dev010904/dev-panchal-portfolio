@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     title: `Credentials — ${site.name}`,
     description: 'Every certificate, with the certificate attached.',
     url: `${site.url}/credentials`,
+    images: [{ url: '/brand/og.png', width: 1200, height: 630, alt: site.title }],
   },
 };
 

@@ -33,6 +33,7 @@ export async function generateMetadata({
       title: `${page.label} — ${site.name}`,
       description: page.standfirst,
       url: `${site.url}/${page.slug}`,
+      images: [{ url: '/brand/og.png', width: 1200, height: 630, alt: site.title }],
     },
   };
 }

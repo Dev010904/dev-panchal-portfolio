@@ -78,10 +78,11 @@ through output and climbs to reach the tools it was made with. Changing section
 or route flies the camera. Nothing tears down, so there is no white flash and no
 re-initialised GL context.
 
-**No environment variables, and no backend.** Every section renders from data
-in the repo. There is nothing to configure before `npm run dev`, no key to
-provision, and no origin in the CSP's `connect-src` other than `'self'` — the
-site makes no cross-origin requests at all.
+**No environment variables.** Every section renders from data in the repo.
+There is nothing to configure before `npm run dev` and no key to provision. The
+one server route, `/api/live`, calls the live projects, times the answers and
+feeds the live board. The visitor's browser only ever talks to this site:
+`connect-src` in the CSP is `'self'`.
 
 **Two animation loops, in a proven order.** This used to claim there was one.
 There is not, and the claim was never true — it described an intention.
@@ -101,9 +102,16 @@ full derivation, the evidence, and why the obvious "unify them" fix would have
 been solving a problem that does not exist are in
 [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
-**Nothing is downloaded.** The mark, the interior structures, the particle
-fields and the environment lighting are all generated in code. There is no
-model file, no HDRI, no texture except the real project screenshots.
+**No model files.** The mark, the interior structures, the particle fields and
+the environment lighting are all generated in code: no model file, no HDRI. What
+is loaded is the work itself: project screenshots, a 12-second loop cut from the
+BORÉAL film, and one exercise of PhysioSathi as 24 pictures on one sheet. Each
+loads only when its chapter comes near.
+
+**Two projects have a chapter of their own.** `feature: true` in
+`data/projects.ts` takes a project out of the arc of cards; its presentation is
+in `components/sections/` (Boreal, PhysioSathi). Both lie over the 3D room, and
+`lib/surface.ts` stops the room from drawing while it is covered.
 
 ---
 
@@ -159,6 +167,8 @@ Vercel, zero config — it is a stock Next.js App Router build.
 
 ```bash
 npx vercel
+```
+
 ## Contact
 
 [dev-panchal.vercel.app](https://dev-panchal.vercel.app) · devpanchal.web@gmail.com · [WhatsApp](https://wa.me/917284923872) ·

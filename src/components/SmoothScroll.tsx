@@ -56,9 +56,17 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     gsap.ticker.lagSmoothing(0);
 
     ScrollTrigger.scrollerProxy(document.documentElement, {
+      // Asks whichever scroller is running, not the one this effect made. A
+      // proxy cannot be taken off again (passing `undefined` leaves it on), and
+      // the first render always starts Lenis before the reduced-motion probe
+      // has answered: from then on every trigger on the page was reading the
+      // position of a destroyed instance, which is 0.
       scrollTop(value) {
-        if (value !== undefined) instance.scrollTo(value, { immediate: true });
-        return instance.scroll;
+        if (value !== undefined) {
+          if (lenis) lenis.scrollTo(value, { immediate: true });
+          else window.scrollTo(0, value);
+        }
+        return lenis ? lenis.scroll : window.scrollY;
       },
       getBoundingClientRect() {
         return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
@@ -72,7 +80,6 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       gsap.ticker.remove(tick);
       instance.destroy();
       lenis = null;
-      ScrollTrigger.scrollerProxy(document.documentElement, undefined);
     };
   }, [reducedMotion]);
 

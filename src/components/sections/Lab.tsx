@@ -6,6 +6,7 @@ import { BLAST } from '@/config/animation';
 import { gsap, useGsap } from '@/lib/gsap';
 import { useCameraTravel } from '@/components/useCameraTravel';
 import { useSectionShot } from '@/components/useSectionShot';
+import { NamePlate } from '@/components/ui/NamePlate';
 import { CornerMarks, SectionTag, useRailFade } from '@/components/ui/primitives';
 import { useScene } from '@/store/scene';
 
@@ -13,7 +14,8 @@ import { useScene } from '@/store/scene';
  * THE LAB.
  *
  * The section that exists to be played with. The field itself lives in the
- * persistent scene (scenes/LabField); this is the frame around it.
+ * persistent scene (scenes/LabField); this is the frame around it, and the box
+ * the visitor types a name into (ui/NamePlate).
  *
  * The DOM here is deliberately almost empty. Anything placed over the middle
  * of the viewport is something the cursor cannot reach, and the entire point
@@ -33,6 +35,7 @@ export function Lab() {
   const reducedMotion = useScene((s) => s.reducedMotion);
   const active = useScene((s) => s.activeSection === 'LAB');
   const labCount = useScene((s) => s.labCount);
+  const touch = useScene((s) => s.isMobile);
 
   useGsap(
     () => {
@@ -101,24 +104,23 @@ export function Lab() {
       </div>
 
       <div className="grid12 mt-auto items-end gap-y-8">
-        <div data-blast className="col-span-12 md:col-span-5">
-          <p data-lab-reveal className="t-body max-w-[34ch] opacity-0">
-            A field of points held in formation by a field you can push around.
-            Nothing here is a video.
-          </p>
+        <div data-lab-reveal className="col-span-12 opacity-0 md:col-span-6">
+          <NamePlate />
         </div>
 
         <div
           data-lab-reveal
           className="col-span-12 flex flex-col items-start gap-2 opacity-0 md:col-span-5 md:col-start-8 md:items-end"
         >
+          {!touch && (
+            <span className="t-label flex items-center gap-3">
+              <span className="h-px w-6 bg-[var(--color-rule)]" />
+              MOVE TO SCATTER
+            </span>
+          )}
           <span className="t-label flex items-center gap-3">
             <span className="h-px w-6 bg-[var(--color-rule)]" />
-            MOVE TO SCATTER
-          </span>
-          <span className="t-label flex items-center gap-3">
-            <span className="h-px w-6 bg-[var(--color-rule)]" />
-            CLICK FOR A SHOCKWAVE
+            {touch ? 'TAP' : 'CLICK'} FOR A SHOCKWAVE
           </span>
           <span ref={hint} className="t-label flex items-center gap-3">
             <span className="h-px w-6 bg-[var(--color-rule)]" />

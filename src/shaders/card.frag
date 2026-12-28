@@ -8,6 +8,7 @@ varying float vFacing;
 uniform sampler2D uTex;
 /** 1 at the apex, falling to 0 a card away either side. */
 uniform float uFocus;
+uniform float uPassed;  // 0..1, how far this card has gone by the apex
 uniform float uHover;
 /** 0 until the texture has landed; fades the panel up out of the page. */
 uniform float uReveal;
@@ -43,6 +44,9 @@ void main() {
   // about 0.54 — which looked like the off-apex cards were barely dimmed at
   // all. 0.09 linear is the ~0.33 that actually reads as receded.
   col *= mix(0.09, 0.8, f);
+  // A card that has been read swings left, behind the next one's copy, so it
+  // goes darker than the ones still to come.
+  col *= 1.0 - 0.72 * uPassed;
 
   // Rim. Strongest exactly where the panel has turned away from the camera,
   // which is where a real edge would catch the rig's cold back light. The

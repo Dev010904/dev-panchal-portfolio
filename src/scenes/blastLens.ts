@@ -2,6 +2,7 @@ import { ChromaticAberrationEffect } from 'postprocessing';
 import * as THREE from 'three';
 
 import { blastLensHandle } from '@/scenes/handles';
+import { sceneState } from '@/store/scene';
 import lensFrag from '@/shaders/blastLens.frag';
 
 /**
@@ -27,9 +28,14 @@ import lensFrag from '@/shaders/blastLens.frag';
 export class BlastLensEffect extends ChromaticAberrationEffect {
   private readonly shock = new THREE.Vector4(0.5, 0.5, 0, 0);
   private readonly haze = new THREE.Vector4(0.5, 0.5, 0.2, 0);
+  private readonly split: THREE.Vector2;
+  private readonly full: THREE.Vector2;
+  private amount = 1;
 
   constructor(options?: ConstructorParameters<typeof ChromaticAberrationEffect>[0]) {
     super(options);
+    this.split = this.uniforms.get('offset')!.value as THREE.Vector2;
+    this.full = this.split.clone();
     this.uniforms.set('shock', new THREE.Uniform(this.shock));
     this.uniforms.set('shockWidth', new THREE.Uniform(0.03));
     this.uniforms.set('haze', new THREE.Uniform(this.haze));
@@ -37,7 +43,14 @@ export class BlastLensEffect extends ChromaticAberrationEffect {
     this.setFragmentShader(lensFrag);
   }
 
-  override update(): void {
+  override update(_: THREE.WebGLRenderer, __: THREE.WebGLRenderTarget, delta = 0): void {
+    // Off in the Lab. A point there is one or two pixels wide, so a split of
+    // half a pixel is not a fringe on its edge, it is the point's whole colour,
+    // and a name spelled in white came out violet towards the sides.
+    const goal = sceneState().shot === 'lab' ? 0 : 1;
+    this.amount += (goal - this.amount) * (1 - Math.exp(-4 * Math.min(delta, 0.05)));
+    this.split.copy(this.full).multiplyScalar(this.amount);
+
     const L = blastLensHandle;
     this.shock.fromArray(L.shock);
     this.haze.fromArray(L.haze);

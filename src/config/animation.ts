@@ -578,7 +578,12 @@ export const MARK_AMBIENT = {
  * proportionally and nothing needs re-authoring.
  */
 export const DECONSTRUCTION = {
-  scrollLength: 4.2,
+  /**
+   * Viewports of scroll. It was 4.2, which put five screens of logo between a
+   * visitor and the first piece of work. Everything in it still happens; it
+   * just no longer has to be waited for.
+   */
+  scrollLength: 2.7,
 
   /** Base explode distance in world units; each part scales this (paths.ts). */
   explodeDistance: 2.35,
@@ -1217,6 +1222,8 @@ export const WORK = {
     width: 5.9,
     /** Position in the work group, world units. */
     position: [-3.8, 0.55, -0.55] as [number, number, number],
+    /** Added to x on a portrait screen, scaled by how portrait it is. */
+    portraitX: 2.35,
     /** Texture width in px. Height follows the line count. */
     resolution: 2048,
     /**
@@ -1232,7 +1239,7 @@ export const WORK = {
     value: 0.38,
   },
   /** Viewport heights of pinned scroll per project. */
-  scrollPerProject: 1.15,
+  scrollPerProject: 0.95,
 } as const;
 
 /**
@@ -1297,8 +1304,28 @@ export const LAB = {
   /** Click shockwave. */
   shock: { speed: 1.5, width: 0.16, strength: 0.9, life: 1.9, maxConcurrent: 6 },
   /* Hold-to-detonate lives in BLAST.lab — it shares the mark's playhead. */
-  pointSize: { desktop: 2.0, mobile: 1.6 },
+  pointSize: { desktop: 2.6, mobile: 2.2 },
+  /** Depth fade, world units from the camera, on a landscape screen. */
+  fog: [4.5, 12] as [number, number],
+  /** What the field spells until a visitor types something else. */
   text: 'DEV PANCHAL',
+  /**
+   * One name turning into another. `lead` is the share of the time given to
+   * the stagger, `lift` how far a point swings toward or away from the camera
+   * on its way over, and `settle` how long typing has to pause before the field
+   * is asked to move again.
+   */
+  morph: { duration: 1.15, lead: 0.38, lift: 1.5, settle: 0.09 },
+  /**
+   * How much of the frame the name takes: a share of the visible width, a limit
+   * in world units for very wide screens, and how far above the middle it sits
+   * (a share of the visible height), which keeps it clear of the name box.
+   *
+   * It was a fixed 4.2 units, which is half of a laptop's frame and one and a
+   * half times a phone's: on a phone the first and last letters were off the
+   * screen.
+   */
+  frame: { width: 0.84, max: 7, above: 0.14 },
 } as const;
 
 /**

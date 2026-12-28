@@ -8,7 +8,7 @@
     "start": "next start -p 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "brand": "node --experimental-strip-types scripts/generate-brand.ts"
+    "brand": "node scripts/generate-brand.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

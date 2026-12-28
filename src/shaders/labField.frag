@@ -8,6 +8,7 @@ varying float vDepth;
 uniform vec3 uColor;
 uniform vec3 uAccent;
 uniform float uOpacity;
+uniform vec2 uFog;      // depth at which a point starts to fade, and is gone
 
 /**
  * Points are drawn as soft discs, not squares. The falloff is deliberately
@@ -26,7 +27,9 @@ void main() {
   float disc = 1.0 - smoothstep(0.06, 0.25, d);
 
   // Fade with distance so the far side of the field reads as depth.
-  float fog = 1.0 - smoothstep(3.0, 11.0, vDepth);
+  // The range follows the camera: a phone's stands further back, and against a
+  // fixed one the whole field was nine tenths faded there.
+  float fog = 1.0 - smoothstep(uFog.x, uFog.y, vDepth);
 
   vec3 col = mix(uColor, uAccent, vEnergy * 0.92);
   col += vEnergy * 0.35;

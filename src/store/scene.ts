@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import type { ShotName } from '@/config/animation';
+import { LAB, type ShotName } from '@/config/animation';
 
 /** The four states of the mark. Everything else is interpolation between them. */
 export type MarkState = 'assembled' | 'exploded' | 'wireframe' | 'dissolved';
@@ -69,6 +69,11 @@ interface SceneStore {
    */
   labCount: number;
 
+  /** What the Lab field spells: the visitor's name, or LAB.text. */
+  labText: string;
+  /** The name this visit was opened for (`/?for=Acme`), or ''. */
+  greeting: string;
+
   /**
    * Index into `data/stack.ts` of the constellation node under the pointer, or
    * -1 for none. Written by the scene when the pick CHANGES, never per frame —
@@ -94,6 +99,8 @@ interface SceneStore {
   setStructure: (v: 'lattice' | 'stack' | 'helix' | 'archive' | null) => void;
   setFooterNear: (v: boolean) => void;
   setLabCount: (n: number) => void;
+  setLabText: (t: string) => void;
+  setGreeting: (t: string) => void;
   setConstellationFocus: (v: number) => void;
   setEnv: (v: { reducedMotion?: boolean; isMobile?: boolean; visible?: boolean }) => void;
 }
@@ -126,6 +133,8 @@ export const useScene = create<SceneStore>((set) => ({
   isMobile: false,
   visible: true,
   labCount: 0,
+  labText: LAB.text,
+  greeting: '',
   constellationFocus: -1,
 
   setProgress: (progress) => set({ progress }),
@@ -146,6 +155,8 @@ export const useScene = create<SceneStore>((set) => ({
   setStructure: (structure) => set({ structure }),
   setFooterNear: (footerNear) => set({ footerNear }),
   setLabCount: (labCount) => set({ labCount }),
+  setLabText: (labText) => set({ labText: labText || LAB.text }),
+  setGreeting: (greeting) => set({ greeting }),
   setConstellationFocus: (constellationFocus) => set({ constellationFocus }),
   setEnv: (v) => set(v),
 }));

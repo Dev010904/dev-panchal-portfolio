@@ -221,13 +221,18 @@ html.lenis body {
   color: var(--color-fg-dim);
 }
 
-.t-label {
-  font-family: var(--font-mono);
-  font-size: clamp(0.6875rem, 0.78vw, 0.75rem);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  line-height: 1;
-  color: var(--color-fg-dim);
+/* In the components layer for the reason given at .chip below: unlayered, its
+   colour and line height beat every utility put beside it, so the labels meant
+   to be white were grey and the ones that run to two lines sat on themselves. */
+@layer components {
+  .t-label {
+    font-family: var(--font-mono);
+    font-size: clamp(0.6875rem, 0.78vw, 0.75rem);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    color: var(--color-fg-dim);
+  }
 }
 
 .t-mono {
@@ -759,6 +764,7 @@ button {
 }
 .sheet-schedule > li > :nth-child(3) {
   grid-column: 2;
+  line-height: 1.55;
 }
 .sheet-schedule-head {
   padding: 0.6rem 0 !important;
@@ -888,5 +894,669 @@ html.on-light [data-ink-adapt] {
   78% {
     transform: scale(1.18) rotate(12deg);
     opacity: 1;
+  }
+}
+
+/* ── Live ──────────────────────────────────────────────────────────────────
+   The state of the products, wherever it is printed: the hero chip, the line
+   under a project, the board on the sheet. See lib/live. Filled ember is up,
+   a hollow ring is asleep, a grey dot is still waiting or got no answer. */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-fg-dim);
+}
+.live-dot[data-state='up'] {
+  background: var(--color-accent);
+}
+.live-dot[data-state='asleep'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--color-fg-dim);
+}
+.live-dot[data-state='up']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-accent);
+  animation: live-ping 2.4s var(--ease-reveal) infinite;
+}
+@keyframes live-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot[data-state='up']::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+.live-board {
+  border-top: 1px solid var(--color-rule);
+}
+.live-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+  row-gap: 0.35rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.live-name {
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  transition: transform 0.6s var(--ease-reveal);
+}
+.live-row:hover .live-name {
+  transform: translateX(6px);
+}
+.live-bar {
+  display: none;
+  height: 1px;
+  background: var(--color-rule);
+}
+.live-bar > span {
+  display: block;
+  height: 1px;
+  background: var(--color-fg);
+  transform-origin: left center;
+  transition: transform 1.2s var(--ease-reveal);
+}
+.live-state {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--color-fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+.live-go {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--color-fg-dim);
+  transition: color 0.3s;
+}
+.live-row:hover .live-go {
+  color: var(--color-accent);
+}
+@media (min-width: 1024px) {
+  .live-row {
+    grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 0.7fr) minmax(12rem, auto) auto;
+  }
+  .live-bar {
+    display: block;
+  }
+  .live-state {
+    grid-column: 4;
+    grid-row: 1;
+    text-align: right;
+  }
+  .live-go {
+    grid-column: 5;
+  }
+}
+
+/* ── The Lab's name box ───────────────────────────────────────────────────
+   Never under 16px, or a phone zooms the page when it is tapped. */
+.nameplate {
+  width: 100%;
+  max-width: 30rem;
+  padding: 0 0 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-fg-dim);
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-fg);
+  caret-color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  transition: border-color 0.4s;
+}
+.nameplate::placeholder {
+  color: rgba(242, 242, 240, 0.2);
+}
+.nameplate:focus {
+  border-bottom-color: var(--color-accent);
+}
+.nameplate-do {
+  padding: 0.35rem 0;
+  color: var(--color-fg);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.5em;
+  transition: text-decoration-color 0.3s;
+}
+.nameplate-do:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+/* ── The top bar on paper ─────────────────────────────────────────────────
+   The bar has no ground of its own, so on the light sheet a scrolling label
+   ran straight through the wordmark. Here it gets a strip of the same paper,
+   which fades out before it can look like a header. */
+.nav-paper {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 90;
+  height: calc(var(--nav-h) + 1.5rem);
+  pointer-events: none;
+  /* The colour comes from whichever light chapter is under the bar. */
+  background: linear-gradient(var(--bar-paper, #efeee9) calc(100% - 1.5rem), transparent);
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+html.on-light .nav-paper {
+  opacity: 1;
+}
+
+/* ── BORÉAL ────────────────────────────────────────────────────────────────
+   The film's own chapter: no paper, no grid, one line of red light. See
+   sections/Boreal, which writes the cut, the line and the two halves of the
+   name every scroll frame; everything here is where they stand. */
+.boreal {
+  --color-rule: rgba(242, 242, 240, 0.2);
+  --color-fg-dim: rgba(242, 242, 240, 0.68);
+  --color-accent: #ff4a36;
+}
+.boreal-dusk {
+  height: 60svh;
+  background: linear-gradient(rgba(3, 4, 8, 0), rgba(3, 4, 8, 0.72) 55%, #030408);
+}
+/* One frame held, 0.85 of a viewport to open it, half of one to look at it, and
+   a last one while the next chapter slides over. */
+.boreal-track {
+  position: relative;
+  height: 350svh;
+  background: #030408;
+}
+.boreal-land {
+  position: absolute;
+  top: 112svh;
+}
+.boreal-frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.boreal-box {
+  position: absolute;
+  inset: 0;
+}
+.boreal-box img,
+.boreal-box video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.boreal-box video {
+  transition: opacity 0.25s linear;
+}
+.boreal-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(3, 4, 8, 0.72), rgba(3, 4, 8, 0) 26%),
+    linear-gradient(to top, rgba(3, 4, 8, 0.94) 6%, rgba(3, 4, 8, 0.7) 30%, rgba(3, 4, 8, 0) 64%);
+}
+.boreal-lamp {
+  position: absolute;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: #ffd9d2;
+  box-shadow:
+    0 0 3px 1px #ff5a48,
+    0 0 26px 4px rgba(255, 40, 24, 0.75),
+    0 0 90px 14px rgba(255, 24, 12, 0.28);
+}
+.boreal-word {
+  position: absolute;
+  left: 50%;
+  font-size: min(23.5vw, 58svh);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: #f2f2f0;
+  pointer-events: none;
+}
+/* Room above for the accent; the cut is the middle of the capitals. */
+.boreal-word[data-half='upper'] {
+  clip-path: inset(-30% 0 50% 0);
+}
+.boreal-word[data-half='lower'] {
+  clip-path: inset(50% 0 -30% 0);
+}
+.boreal-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(1.1rem, 3.2vh, 2rem);
+  padding-bottom: clamp(2.2rem, 5.5vh, 3.25rem);
+}
+.boreal-rail {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--nav-h) + var(--nav-clear));
+}
+.boreal-title {
+  font-size: clamp(2.9rem, 7.4vw, 6.8rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.boreal-copy .t-body {
+  color: rgba(242, 242, 240, 0.86);
+}
+.boreal-ruler {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-inline: var(--gutter);
+}
+/* The way to the film: a lit plate, the one solid thing on the picture. */
+.boreal-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0 1.6rem;
+  background: #f2f2f0;
+  color: #08080a;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow: 0 0 0 rgba(255, 40, 24, 0);
+  transition:
+    background-color 0.3s linear,
+    color 0.3s linear,
+    box-shadow 0.3s linear;
+}
+.boreal-go:hover {
+  background: #ff3a26;
+  color: #fff;
+  box-shadow: 0 0 60px 6px rgba(255, 40, 24, 0.45);
+}
+/* A tick every two seconds of film, a taller one every ten. */
+.boreal-scale {
+  position: relative;
+  height: 2.4rem;
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 242, 240, 0.55) 0 1px, transparent 1px calc(100% / 9.4)) 0 0 / 100% 11px
+      no-repeat,
+    repeating-linear-gradient(90deg, rgba(242, 242, 240, 0.28) 0 1px, transparent 1px calc(100% / 47)) 0 0 / 100% 6px
+      no-repeat;
+}
+.boreal-scale > span {
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  width: 2px;
+  height: 20px;
+  margin-left: -1px;
+  background: var(--color-accent);
+  box-shadow: 0 0 12px rgba(255, 40, 24, 0.9);
+}
+.boreal-scale > button {
+  position: absolute;
+  top: -0.6rem;
+  height: 3rem;
+  min-width: 2.75rem;
+  padding: 1.5rem 0 0;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: rgba(242, 242, 240, 0.62);
+  cursor: pointer;
+  transition: color 0.25s linear;
+}
+.boreal-scale > button:hover,
+.boreal-scale > button[data-on] {
+  color: #f2f2f0;
+}
+.boreal.is-still .boreal-track {
+  height: 100svh;
+}
+.boreal.is-still .boreal-land {
+  top: 0;
+}
+/* A phone is upright and the film is not: it gets a wide window in the upper
+   part of the screen and the words stand under it. */
+@media (max-width: 767px) {
+  .boreal-box {
+    inset: calc(var(--nav-h) + 2.4rem) 0 auto;
+    height: 37svh;
+  }
+  .boreal-shade {
+    background: linear-gradient(to top, #030408, rgba(3, 4, 8, 0) 26%);
+  }
+  .boreal-word {
+    font-size: 24vw;
+  }
+  .boreal-rail {
+    top: calc(var(--nav-h) + 0.35rem);
+  }
+  .boreal-title {
+    font-size: 2.9rem;
+  }
+  /* Six times do not fit side by side; the one that is on is enough. */
+  .boreal-scale > button:not([data-on]) > span {
+    visibility: hidden;
+  }
+  .boreal-scale > button {
+    min-width: 1.5rem;
+  }
+}
+
+/* ── PHYSIOSATHI ───────────────────────────────────────────────────────────
+   Daylight and round corners, in the app's own greens. The sheet slides over the
+   film that is still standing behind it. See sections/PhysioSathi. */
+.physio {
+  --color-fg: #04342c;
+  --color-fg-dim: rgba(4, 52, 44, 0.74);
+  --color-rule: rgba(4, 52, 44, 0.2);
+  --color-accent: #0f6e56;
+  --physio-round: clamp(1.75rem, 4vw, 3.5rem);
+  margin-top: -100svh;
+  border-radius: var(--physio-round);
+  background: #cfe9dd;
+  color: var(--color-fg);
+  /* Clips to the corners without becoming a scroller, which would unstick the
+     frame inside. */
+  overflow: clip;
+}
+.physio.is-still {
+  margin-top: 0;
+}
+.physio-track {
+  position: relative;
+  height: 320svh;
+}
+.physio.is-still .physio-track {
+  height: 100svh;
+}
+.physio-frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* On the frame and not on the track: the figure is multiplied onto it. */
+  background: linear-gradient(#cfe9dd 58%, #f1f8f5);
+}
+.physio-rail {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--nav-h) + var(--nav-clear));
+}
+.physio-top {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  top: calc(var(--nav-h) + var(--nav-clear) + clamp(2.4rem, 7vh, 4.5rem));
+}
+.physio-soon {
+  width: fit-content;
+  padding: 0.4rem 0.9rem;
+  border-radius: 99px;
+  background: #0f6e56;
+  color: #f1f8f5;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.physio-title {
+  font-size: clamp(3rem, 8.2vw, 7.6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.physio-title > span {
+  color: #0f6e56;
+}
+.physio-figure {
+  /* No z-index: a stacking context here would keep the canvas from blending. */
+  position: absolute;
+  right: calc(var(--gutter) * 0.6);
+  bottom: clamp(3.4rem, 9.5vh, 5.75rem);
+  width: min(60vw, 100svh);
+  aspect-ratio: 720 / 345;
+}
+/* The picture's own backdrop is white, so multiplied it is the page. */
+.physio-figure canvas {
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent),
+    linear-gradient(transparent, #000 12%, #000 86%, transparent);
+  mask-composite: intersect;
+}
+.physio-figure svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.physio-figure polyline {
+  fill: none;
+  stroke: #f1f8f5;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px rgba(4, 52, 44, 0.6));
+}
+.physio-figure circle {
+  fill: #0f6e56;
+  stroke: #f1f8f5;
+  stroke-width: 3;
+}
+.physio-count {
+  position: absolute;
+  z-index: 2;
+  right: var(--gutter);
+  top: calc(var(--nav-h) + var(--nav-clear) + clamp(2.4rem, 7vh, 4.5rem));
+  display: grid;
+  width: clamp(9rem, 14.5vw, 14rem);
+  place-items: center;
+  text-align: center;
+}
+.physio-count > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  transform: rotate(-90deg);
+}
+.physio-count circle {
+  fill: none;
+  stroke: rgba(15, 110, 86, 0.16);
+  stroke-width: 7;
+}
+.physio-count circle[data-run] {
+  stroke: #1d9e75;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.physio-number {
+  grid-area: 1 / 1;
+  font-size: clamp(4rem, 7.2vw, 6.8rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  animation: physio-count 0.32s var(--ease-reveal);
+}
+@keyframes physio-count {
+  from {
+    transform: scale(1.22);
+    color: #1d9e75;
+  }
+}
+.physio-word {
+  margin-top: 0.8rem;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  font-weight: 500;
+}
+.physio-foot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: clamp(1.4rem, 4vh, 2.4rem);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: var(--gutter);
+}
+.physio.is-still .physio-count {
+  display: none;
+}
+.physio-body {
+  background: #f1f8f5;
+  padding-block: clamp(4rem, 12vh, 8rem);
+}
+.physio-switch {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: 99px;
+  background: #d5ebe1;
+}
+.physio-switch button {
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border-radius: 99px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.25s linear,
+    color 0.25s linear;
+}
+.physio-switch button[aria-pressed='true'] {
+  background: #0f6e56;
+  color: #f1f8f5;
+}
+.physio-facts {
+  display: grid;
+  gap: 1.35rem;
+}
+.physio-facts dt {
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.physio-facts dd {
+  margin-top: 0.25rem;
+  max-width: 44ch;
+  line-height: 1.5;
+  color: var(--color-fg-dim);
+}
+.physio-phones {
+  grid-column: span 12;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+.physio-phones li {
+  flex: 0 1 17rem;
+  overflow: hidden;
+  border: 7px solid #04342c;
+  border-radius: clamp(1.6rem, 2.6vw, 2.4rem);
+  background: #e1f5ee;
+}
+.physio-screen {
+  aspect-ratio: 540 / 1140;
+}
+.physio-phones img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.physio-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border-radius: 99px;
+  background: #0f6e56;
+  color: #f1f8f5;
+  font-weight: 500;
+  transition: background-color 0.25s linear;
+}
+.physio-go:hover {
+  background: #04342c;
+}
+@media (min-width: 1024px) {
+  .physio-phones {
+    grid-column: 6 / span 7;
+  }
+  .physio-phones li:nth-child(1) {
+    margin-top: 3.5rem;
+  }
+  .physio-phones li:nth-child(3) {
+    margin-top: 7rem;
+  }
+}
+@media (max-width: 767px) {
+  .physio-top .t-body {
+    max-width: 34ch;
+  }
+  .physio-title {
+    font-size: 3.1rem;
+  }
+  .physio-count {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: calc(4.6rem + 48vw);
+    width: min(8.5rem, 17svh);
+    transform: translateX(-50%);
+  }
+  .physio-number {
+    font-size: min(4rem, 8svh);
+  }
+  .physio-word {
+    margin-top: 0.4rem;
+  }
+  .physio-figure {
+    right: 0;
+    bottom: 3.6rem;
+    width: 100%;
+  }
+  /* One phone at a time, the next one showing at the edge. */
+  .physio-phones {
+    justify-content: flex-start;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .physio-phones li {
+    flex: 0 0 62vw;
+    scroll-snap-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .physio-number {
+    animation: none;
   }
 }

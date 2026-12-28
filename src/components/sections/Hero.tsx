@@ -3,10 +3,12 @@
 import { useRef } from 'react';
 
 import { HERO } from '@/config/animation';
-import { site } from '@/data/site';
+import { resume, site } from '@/data/site';
 import { gsap, useGsap } from '@/lib/gsap';
+import { useLive } from '@/lib/live';
 import { playWhenUncovered } from '@/components/SheetTransition';
 import { useSectionShot } from '@/components/useSectionShot';
+import { scrollToSection } from '@/components/Chrome';
 import { ArrowLink } from '@/components/ui/ArrowLink';
 import { CornerMarks } from '@/components/ui/primitives';
 import { useScene } from '@/store/scene';
@@ -48,6 +50,10 @@ function BlastGlyph() {
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const entered = useScene((s) => s.entered);
+  const greeting = useScene((s) => s.greeting);
+  const points = useScene((s) => s.labCount);
+  // After the entrance, so the check never competes with the load.
+  const up = useLive(entered)?.checks.filter((c) => c.state === 'up').length ?? 0;
 
   useSectionShot(root, 'hero', 'INDEX');
 
@@ -103,11 +109,36 @@ export function Hero() {
     >
       <CornerMarks />
 
+      {/* On a phone the mark stands behind the copy, not beside it. A little of
+          the room's own dark under the lower half keeps the type off it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[58%] md:hidden"
+        style={{ background: 'linear-gradient(to top, rgba(8,8,10,0.86) 62%, rgba(8,8,10,0))' }}
+      />
+
       <div className="grid12 items-start">
         {/* The blast targets are the two LINES, not the heading: each is
             struck on its own as the front crosses it. The line masks are the
             targets rather than the words inside them, because the mask clips —
             a word thrown out of its own mask would simply vanish. */}
+        {greeting && (
+          <p
+            data-hero-fade
+            data-blast
+            className="t-label col-span-12 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 opacity-0"
+          >
+            <span className="text-[var(--color-fg)]">HELLO, {greeting}</span>
+            <span aria-hidden="true" className="h-px w-8 bg-[var(--color-rule)]" />
+            <button
+              type="button"
+              className="nameplate-do t-label"
+              onClick={() => scrollToSection('lab', true)}
+            >
+              SEE YOUR NAME IN {points.toLocaleString('en-IN')} POINTS ↓
+            </button>
+          </p>
+        )}
         <h1 className="col-span-12 lg:col-span-8">
           <span className="sr-only">Static is a choice. Dev Panchal, full-stack developer: web, data and AI.</span>
           <span aria-hidden="true" className="t-display block">
@@ -132,19 +163,36 @@ export function Hero() {
             Full-stack developer — web apps, data and AI.
           </p>
 
-          <span data-hero-fade className="block opacity-0">
+          {/* The work first: it is what an employer and a client both came to
+              judge, and the hero used to offer no way to it but scrolling. */}
+          <span data-hero-fade className="flex flex-col items-start gap-1 opacity-0">
             <ArrowLink
-              label="START A PROJECT"
-              href={site.whatsapp.href}
-              external
+              label="SEE THE WORK"
+              href="#work"
               tone="accent"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('work', true);
+              }}
             />
+            <ArrowLink label="START A PROJECT" href={site.whatsapp.href} external />
           </span>
         </div>
 
         <div data-blast className="col-span-12 flex flex-col items-start gap-4 md:col-span-6 md:items-end lg:col-start-9 lg:col-span-4">
           <div data-hero-fade className="chip opacity-0">
-            <span className="t-label text-[var(--color-fg)]">WEB · DATA · AI</span>
+            {up > 0 ? (
+              <button
+                type="button"
+                onClick={() => scrollToSection('live', true)}
+                className="t-label flex items-center gap-2.5 text-[var(--color-fg)]"
+              >
+                <span className="live-dot" data-state="up" aria-hidden="true" />
+                {up} PRODUCTS LIVE NOW
+              </button>
+            ) : (
+              <span className="t-label text-[var(--color-fg)]">WEB · DATA · AI</span>
+            )}
             <span aria-hidden="true" className="h-3 w-px bg-[var(--color-rule)]" />
             <span className="t-mono text-[var(--color-accent)]">DP—01</span>
           </div>
@@ -152,6 +200,14 @@ export function Hero() {
             Business software, dashboards, AI products and interactive 3D for
             the browser. Open to full-time roles and freelance work.
           </p>
+          <a
+            data-hero-fade
+            href={resume.href}
+            download={resume.filename}
+            className="t-label nameplate-do opacity-0"
+          >
+            RESUME · PDF · {resume.size} ↓
+          </a>
         </div>
       </div>
 

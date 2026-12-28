@@ -238,7 +238,7 @@ export const STACK: StackNode[] = [
     label: 'Netlify',
     cluster: 'ground',
     weight: 0.65,
-    note: 'Build on push, headers in config, a preview per branch. Three production sites run on it.',
+    note: 'Build on push, headers in config, a preview per branch. Two production sites run on it.',
     links: ['git', 'csp'],
   },
   {
@@ -326,7 +326,7 @@ export const STACK: StackNode[] = [
     label: 'Flutter',
     cluster: 'interface',
     weight: 0.65,
-    note: 'One code base for PE Daily Report: an offline-first Android app at the godown and the same screens on the office PC.',
+    note: 'PE Daily Report from one code base, offline-first at the godown and on the office PC. PhysioSathi, too.',
     links: ['supabase'],
   },
 

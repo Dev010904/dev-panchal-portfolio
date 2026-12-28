@@ -104,7 +104,7 @@ export const PAGES: PageDef[] = [
         body: 'Analysis starts by checking the data can answer the question at all. A model trained on a label that is secretly a rule of its own inputs scores perfectly and means nothing.',
       },
     ],
-    outro: 'Everything on this site is procedural. There is no model file to download.',
+    outro: 'Every 3D object on this site is made in code. There is no model file to download.',
   },
   {
     slug: 'notes',

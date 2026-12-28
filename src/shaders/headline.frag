@@ -22,6 +22,7 @@ uniform sampler2D uMap;
 uniform float uDraw;    // 0..1, the outline's front
 uniform float uFill;    // 0..1, the fill's front
 uniform float uValue;   // the fill's grey, linear
+uniform float uShow;    // 0..1, all of it: out while a project's copy is up
 uniform float uTime;
 uniform vec3 uEmber;
 
@@ -60,5 +61,6 @@ void main() {
   vec3 c = grey * (lineA * 1.6 + fillA * (1.0 + sheen * uFill));
   c += uEmber * scan * (0.35 + line * 1.6 + fill * 0.5);
 
-  fragColor = vec4(c, a);
+  // Premultiplied, so both halves are scaled.
+  fragColor = vec4(c, a) * uShow;
 }
